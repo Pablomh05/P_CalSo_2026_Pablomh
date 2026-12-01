@@ -6,7 +6,7 @@
   <groupId>es.um.calso</groupId>
   <artifactId>dojo-p4</artifactId>
   <version>0.1.0-SNAPSHOT</version>
-  <name>Calidad del Software - P4 - Dojo Reservation</name>
+  <name>Calidad del Software - P4 - PMH - Dojo Reservation</name>
   <properties>
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
