@@ -25,7 +25,7 @@ public class RegisterTrainingProposalUseCase {
         TrainingSession session = dojo.findSessionById(sessionId)
                 .orElseThrow(() -> new IllegalArgumentException("Session not found: " + sessionId));
 
-        if (durationMinutes > session.maximumDurationMinutes()) {
+        if (durationMinutes <= 0 || durationMinutes > session.maximumDurationMinutes()) {
             return false;
         }
 
