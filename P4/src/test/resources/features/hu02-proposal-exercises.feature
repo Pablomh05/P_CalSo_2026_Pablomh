@@ -40,3 +40,11 @@ Feature: Register a detailed training proposal with technical and physical exerc
       | PHYSICAL | 45       |         | HIGH      |
     Then the proposal is rejected with reason "INTENSITY_NOT_ALLOWED"
     And proposal "PROP-FIS-005" is not stored
+
+  Scenario: BDD-04 - Reject a detailed proposal when a required weapon is unavailable in the dojo
+    Given dojo "DOJO-01" has the scheduled session "SES-001"
+    When the sensei registers detailed proposal "PROP-TEC-004" of 45 minutes for session "SES-001" with exercises:
+      | type      | duration | weapons  | intensity |
+      | TECHNICAL | 45       | NUNCHAKU |           |
+    Then the proposal is rejected with reason "REQUIRED_WEAPON_UNAVAILABLE"
+    And proposal "PROP-TEC-004" is not stored
