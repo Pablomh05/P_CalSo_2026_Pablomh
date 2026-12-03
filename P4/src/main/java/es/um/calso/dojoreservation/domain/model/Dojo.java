@@ -36,4 +36,9 @@ public record Dojo(String id, String name, Money basePrice, Set<Weapon> weapons,
     public Optional<TrainingSession> findSessionById(String sessionId) {
         return sessions.stream().filter(s -> s.id().equals(sessionId)).findFirst();
     }
+
+    public boolean hasAllWeapons(Set<Weapon> requiredWeapons) {
+        Objects.requireNonNull(requiredWeapons, "Required weapons are required");
+        return weapons.containsAll(requiredWeapons);
+    }
 }
