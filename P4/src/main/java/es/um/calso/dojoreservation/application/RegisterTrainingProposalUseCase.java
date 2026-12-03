@@ -52,9 +52,13 @@ public class RegisterTrainingProposalUseCase {
             return RegistrationResult.reject(RejectionReason.INVALID_PROPOSAL_DURATION);
         }
 
-        TrainingProposal proposal = new TrainingProposal(proposalId, dojo.id(), session.id(), durationMinutes, exercises);
+        List<Exercise> exerciseList = exercises == null ? List.of() : exercises;
+        TrainingProposal proposal = new TrainingProposal(proposalId, dojo.id(), session.id(), durationMinutes, exerciseList);
         if (!proposal.fitsIn(session)) {
             return RegistrationResult.reject(RejectionReason.PROPOSAL_EXCEEDS_AVAILABLE_DURATION);
+        }
+        if (proposal.exercises().isEmpty()) {
+            return RegistrationResult.reject(RejectionReason.EXERCISES_REQUIRED);
         }
 
         proposalRepository.save(proposal);
