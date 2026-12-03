@@ -62,6 +62,9 @@ public class RegisterTrainingProposalUseCase {
         if (!proposal.hasAllowedIntensityFor(session)) {
             return RegistrationResult.reject(RejectionReason.INTENSITY_NOT_ALLOWED);
         }
+        if (!proposal.hasRequiredWeaponsAvailableIn(dojo)) {
+            return RegistrationResult.reject(RejectionReason.REQUIRED_WEAPON_UNAVAILABLE);
+        }
 
         proposalRepository.save(proposal);
         return RegistrationResult.accept();

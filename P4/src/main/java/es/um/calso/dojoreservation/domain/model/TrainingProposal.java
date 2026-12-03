@@ -61,4 +61,10 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
         return exercises.stream()
                 .allMatch(exercise -> exercise.isIntensityAllowedFor(session.level()));
     }
+
+    public boolean hasRequiredWeaponsAvailableIn(Dojo dojo) {
+        Objects.requireNonNull(dojo, "Dojo is required");
+        return exercises.stream()
+                .allMatch(exercise -> exercise.areWeaponsAvailableIn(dojo));
+    }
 }
