@@ -1,0 +1,29 @@
+package es.um.calso.dojoreservation.domain.model;
+
+import java.util.Objects;
+
+public record TrainingProposal(String id, String dojoId, String sessionId, int durationMinutes) {
+
+    public TrainingProposal {
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("Proposal id is required");
+        }
+        if (dojoId == null || dojoId.isBlank()) {
+            throw new IllegalArgumentException("Dojo id is required");
+        }
+        if (sessionId == null || sessionId.isBlank()) {
+            throw new IllegalArgumentException("Session id is required");
+        }
+        if (durationMinutes <= 0) {
+            throw new IllegalArgumentException("Proposal duration must be positive");
+        }
+        id = id.trim();
+        dojoId = dojoId.trim();
+        sessionId = sessionId.trim();
+    }
+
+    public boolean fitsIn(TrainingSession session) {
+        Objects.requireNonNull(session, "Training session is required");
+        return durationMinutes <= session.maximumDurationMinutes();
+    }
+}
