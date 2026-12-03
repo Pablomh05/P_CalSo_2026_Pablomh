@@ -29,8 +29,8 @@ class ExerciseTest {
     @Test
     void testTechnicalExerciseValidatesWeaponsAndRejectsNullEntries() {
         assertThrows(NullPointerException.class, () -> new TechnicalExercise(20, null));
-        assertThrows(IllegalArgumentException.class,
-                () -> new TechnicalExercise(20, Collections.singleton(null)));
+        Set<Weapon> weaponsWithNull = Collections.singleton(null);
+        assertThrows(IllegalArgumentException.class, () -> new TechnicalExercise(20, weaponsWithNull));
 
         Dojo dojo = new Dojo("DOJO-01", "Dojo Central", Money.euros("40"),
                 Set.of(new Weapon("BO"), new Weapon("KATANA")));

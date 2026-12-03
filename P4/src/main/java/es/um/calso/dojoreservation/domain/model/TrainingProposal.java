@@ -7,6 +7,8 @@ import java.util.Optional;
 public record TrainingProposal(String id, String dojoId, String sessionId, int durationMinutes,
                                List<Exercise> exercises) {
 
+    private static final String TRAINING_SESSION_REQUIRED = "Training session is required";
+
     public TrainingProposal {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("Proposal id is required");
@@ -31,7 +33,7 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
     }
 
     public boolean fitsIn(TrainingSession session) {
-        Objects.requireNonNull(session, "Training session is required");
+        Objects.requireNonNull(session, TRAINING_SESSION_REQUIRED);
         return durationMinutes <= session.maximumDurationMinutes();
     }
 
@@ -57,7 +59,7 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
     }
 
     public boolean hasAllowedIntensityFor(TrainingSession session) {
-        Objects.requireNonNull(session, "Training session is required");
+        Objects.requireNonNull(session, TRAINING_SESSION_REQUIRED);
         return exercises.stream()
                 .allMatch(exercise -> exercise.isIntensityAllowedFor(session.level()));
     }
@@ -70,7 +72,7 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
 
     public Optional<RejectionReason> validateDetailedFor(Dojo dojo, TrainingSession session) {
         Objects.requireNonNull(dojo, "Dojo is required");
-        Objects.requireNonNull(session, "Training session is required");
+        Objects.requireNonNull(session, TRAINING_SESSION_REQUIRED);
         if (!fitsIn(session)) {
             return Optional.of(RejectionReason.PROPOSAL_EXCEEDS_AVAILABLE_DURATION);
         }
