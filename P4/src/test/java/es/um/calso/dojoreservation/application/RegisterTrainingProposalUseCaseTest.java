@@ -9,6 +9,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import es.um.calso.dojoreservation.domain.model.RejectionReason;
 import es.um.calso.dojoreservation.domain.model.TrainingProposal;
 import es.um.calso.dojoreservation.domain.port.DojoRepository;
 import es.um.calso.dojoreservation.domain.port.TrainingProposalRepository;
@@ -54,6 +55,33 @@ class RegisterTrainingProposalUseCaseTest {
         boolean accepted = useCase.register("DOJO-01", "SES-001", "PROP-003", 0);
 
         assertFalse(accepted);
+        assertTrue(proposalRepository.findById("PROP-003").isEmpty());
+    }
+
+    @Test
+    void testGiven75MinuteProposalWhenRegisterWithOutcomeThenRejectedForExceedingDurationAndNotStored() {
+        RegistrationResult result = useCase.registerWithOutcome("DOJO-01", "SES-001", "PROP-002", 75);
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.PROPOSAL_EXCEEDS_AVAILABLE_DURATION), result.rejectionReason());
+        assertTrue(proposalRepository.findById("PROP-002").isEmpty());
+    }
+
+    @Test
+    void testGiven61MinuteProposalWhenRegisterWithOutcomeThenRejectedForExceedingDurationAndNotStored() {
+        RegistrationResult result = useCase.registerWithOutcome("DOJO-01", "SES-001", "PROP-007", 61);
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.PROPOSAL_EXCEEDS_AVAILABLE_DURATION), result.rejectionReason());
+        assertTrue(proposalRepository.findById("PROP-007").isEmpty());
+    }
+
+    @Test
+    void testGivenZeroDurationProposalWhenRegisterWithOutcomeThenRejectedForInvalidDurationAndNotStored() {
+        RegistrationResult result = useCase.registerWithOutcome("DOJO-01", "SES-001", "PROP-003", 0);
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.INVALID_PROPOSAL_DURATION), result.rejectionReason());
         assertTrue(proposalRepository.findById("PROP-003").isEmpty());
     }
 }
