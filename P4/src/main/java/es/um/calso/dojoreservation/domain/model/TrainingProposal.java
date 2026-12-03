@@ -67,4 +67,23 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
         return exercises.stream()
                 .allMatch(exercise -> exercise.areWeaponsAvailableIn(dojo));
     }
+
+    public Optional<RejectionReason> validateDetailedFor(Dojo dojo, TrainingSession session) {
+        Objects.requireNonNull(dojo, "Dojo is required");
+        Objects.requireNonNull(session, "Training session is required");
+        if (!fitsIn(session)) {
+            return Optional.of(RejectionReason.PROPOSAL_EXCEEDS_AVAILABLE_DURATION);
+        }
+        Optional<RejectionReason> structureRejection = validateExerciseStructure();
+        if (structureRejection.isPresent()) {
+            return structureRejection;
+        }
+        if (!hasAllowedIntensityFor(session)) {
+            return Optional.of(RejectionReason.INTENSITY_NOT_ALLOWED);
+        }
+        if (!hasRequiredWeaponsAvailableIn(dojo)) {
+            return Optional.of(RejectionReason.REQUIRED_WEAPON_UNAVAILABLE);
+        }
+        return Optional.empty();
+    }
 }

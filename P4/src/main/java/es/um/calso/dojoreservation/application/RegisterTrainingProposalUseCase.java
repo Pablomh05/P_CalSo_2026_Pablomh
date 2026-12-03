@@ -51,19 +51,9 @@ public class RegisterTrainingProposalUseCase {
 
         List<Exercise> exerciseList = exercises == null ? List.of() : exercises;
         TrainingProposal proposal = new TrainingProposal(proposalId, dojo.id(), session.id(), durationMinutes, exerciseList);
-        if (!proposal.fitsIn(session)) {
-            return RegistrationResult.reject(RejectionReason.PROPOSAL_EXCEEDS_AVAILABLE_DURATION);
-        }
-
-        Optional<RejectionReason> structureRejection = proposal.validateExerciseStructure();
-        if (structureRejection.isPresent()) {
-            return RegistrationResult.reject(structureRejection.orElseThrow());
-        }
-        if (!proposal.hasAllowedIntensityFor(session)) {
-            return RegistrationResult.reject(RejectionReason.INTENSITY_NOT_ALLOWED);
-        }
-        if (!proposal.hasRequiredWeaponsAvailableIn(dojo)) {
-            return RegistrationResult.reject(RejectionReason.REQUIRED_WEAPON_UNAVAILABLE);
+        Optional<RejectionReason> rejection = proposal.validateDetailedFor(dojo, session);
+        if (rejection.isPresent()) {
+            return RegistrationResult.reject(rejection.orElseThrow());
         }
 
         proposalRepository.save(proposal);

@@ -72,6 +72,33 @@ class RegisterDetailedTrainingProposalUseCaseTest {
     }
 
     @Test
+    void testGivenNullExercisesListWhenRegisterThenRejectedWithExercisesRequiredAndNotStored() {
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-MIX-NULL", 45, null);
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.EXERCISES_REQUIRED), result.rejectionReason());
+        assertTrue(proposalRepository.findById("PROP-MIX-NULL").isEmpty());
+    }
+
+    @Test
+    void testGivenNonPositiveDurationAndEmptyExercisesWhenRegisterThenInvalidDurationTakesPriority() {
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-PRIO-DUR", 0, List.of());
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.INVALID_PROPOSAL_DURATION), result.rejectionReason());
+        assertTrue(proposalRepository.findById("PROP-PRIO-DUR").isEmpty());
+    }
+
+    @Test
+    void testGivenExceedingDurationAndEmptyExercisesWhenRegisterThenExceedsAvailableDurationTakesPriority() {
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-PRIO-MAX", 75, List.of());
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.PROPOSAL_EXCEEDS_AVAILABLE_DURATION), result.rejectionReason());
+        assertTrue(proposalRepository.findById("PROP-PRIO-MAX").isEmpty());
+    }
+
+    @Test
     void testGivenZeroDurationExerciseWhenRegisterThenRejectedWithInvalidExerciseDurationAndNotStored() {
         List<Exercise> exercises = List.of(
                 new TechnicalExercise(0, Set.of(new Weapon("BO"))),
