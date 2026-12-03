@@ -32,3 +32,11 @@ Feature: Register a detailed training proposal with technical and physical exerc
       | PHYSICAL  | 20       |         | LOW       |
     Then the proposal is rejected with reason "EXERCISE_DURATION_MISMATCH"
     And proposal "PROP-MIX-005B" is not stored
+
+  Scenario: BDD-05 - Reject a detailed proposal when physical intensity is not allowed for the session level
+    Given dojo "DOJO-01" has the scheduled session "SES-001"
+    When the sensei registers detailed proposal "PROP-FIS-005" of 45 minutes for session "SES-001" with exercises:
+      | type     | duration | weapons | intensity |
+      | PHYSICAL | 45       |         | HIGH      |
+    Then the proposal is rejected with reason "INTENSITY_NOT_ALLOWED"
+    And proposal "PROP-FIS-005" is not stored
