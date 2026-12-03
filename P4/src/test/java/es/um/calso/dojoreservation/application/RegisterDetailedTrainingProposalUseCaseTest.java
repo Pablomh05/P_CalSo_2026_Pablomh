@@ -180,4 +180,47 @@ class RegisterDetailedTrainingProposalUseCaseTest {
         assertTrue(highResult.accepted());
         assertTrue(customProposals.findById("PROP-ADV-OK").isPresent());
     }
+
+    @Test
+    void testGivenUnavailableRequiredWeaponWhenRegisterThenRejectedAndNotStored() {
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-TEC-004", 45,
+                List.of(new TechnicalExercise(45, Set.of(new Weapon("NUNCHAKU")))));
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.REQUIRED_WEAPON_UNAVAILABLE), result.rejectionReason());
+        assertTrue(proposalRepository.findById("PROP-TEC-004").isEmpty());
+    }
+
+    @Test
+    void testGivenMultipleWeaponsWithOneUnavailableWhenRegisterThenRejectedAndNotStored() {
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-TEC-MULTI", 45,
+                List.of(new TechnicalExercise(45, Set.of(new Weapon("BO"), new Weapon("SAI")))));
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.REQUIRED_WEAPON_UNAVAILABLE), result.rejectionReason());
+        assertTrue(proposalRepository.findById("PROP-TEC-MULTI").isEmpty());
+    }
+
+    @Test
+    void testGivenTechnicalExerciseWithNoWeaponsRequiredWhenRegisterThenAccepted() {
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-TEC-EMPTY", 45,
+                List.of(new TechnicalExercise(45, Set.of())));
+
+        assertTrue(result.accepted());
+        assertTrue(proposalRepository.findById("PROP-TEC-EMPTY").isPresent());
+    }
+
+    @Test
+    void testGivenBothDisallowedIntensityAndUnavailableWeaponWhenRegisterThenIntensityTakesPriority() {
+        List<Exercise> exercises = List.of(
+                new TechnicalExercise(25, Set.of(new Weapon("NUNCHAKU"))),
+                new PhysicalExercise(20, PhysicalIntensity.HIGH)
+        );
+
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-PRIO-01", 45, exercises);
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.INTENSITY_NOT_ALLOWED), result.rejectionReason());
+        assertTrue(proposalRepository.findById("PROP-PRIO-01").isEmpty());
+    }
 }
