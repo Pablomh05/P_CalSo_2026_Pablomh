@@ -66,4 +66,32 @@ class RegisterDetailedTrainingProposalUseCaseTest {
         assertEquals(Optional.of(RejectionReason.EXERCISES_REQUIRED), result.rejectionReason());
         assertTrue(proposalRepository.findById("PROP-MIX-005C").isEmpty());
     }
+
+    @Test
+    void testGivenZeroDurationExerciseWhenRegisterThenRejectedWithInvalidExerciseDurationAndNotStored() {
+        List<Exercise> exercises = List.of(
+                new TechnicalExercise(0, Set.of(new Weapon("BO"))),
+                new PhysicalExercise(45, PhysicalIntensity.LOW)
+        );
+
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-MIX-005D", 45, exercises);
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.INVALID_EXERCISE_DURATION), result.rejectionReason());
+        assertTrue(proposalRepository.findById("PROP-MIX-005D").isEmpty());
+    }
+
+    @Test
+    void testGivenNegativeDurationExerciseWhenRegisterThenRejectedWithInvalidExerciseDurationAndNotStored() {
+        List<Exercise> exercises = List.of(
+                new TechnicalExercise(-5, Set.of(new Weapon("BO"))),
+                new PhysicalExercise(50, PhysicalIntensity.LOW)
+        );
+
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-MIX-NEG", 45, exercises);
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.INVALID_EXERCISE_DURATION), result.rejectionReason());
+        assertTrue(proposalRepository.findById("PROP-MIX-NEG").isEmpty());
+    }
 }
