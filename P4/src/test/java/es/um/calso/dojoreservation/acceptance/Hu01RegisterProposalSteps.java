@@ -65,6 +65,13 @@ public class Hu01RegisterProposalSteps {
         lastResult = useCase.register(selectedDojoId, sessionId, proposalId, durationMinutes, exercises);
     }
 
+    @When("the sensei registers detailed proposal {string} of {int} minutes for session {string} with no exercises")
+    public void theSenseiRegistersDetailedProposalWithNoExercises(String proposalId, int durationMinutes,
+                                                                  String sessionId) {
+        lastSubmittedExercises = List.of();
+        lastResult = useCase.register(selectedDojoId, sessionId, proposalId, durationMinutes, List.of());
+    }
+
     @Then("the proposal is accepted")
     public void theProposalIsAccepted() {
         assertTrue(lastResult.accepted());
