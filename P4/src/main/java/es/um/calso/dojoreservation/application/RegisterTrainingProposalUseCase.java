@@ -65,6 +65,12 @@ public class RegisterTrainingProposalUseCase {
         if (hasInvalidExerciseDuration) {
             return RegistrationResult.reject(RejectionReason.INVALID_EXERCISE_DURATION);
         }
+        int totalExercisesDuration = proposal.exercises().stream()
+                .mapToInt(Exercise::durationMinutes)
+                .sum();
+        if (totalExercisesDuration != proposal.durationMinutes()) {
+            return RegistrationResult.reject(RejectionReason.EXERCISE_DURATION_MISMATCH);
+        }
 
         proposalRepository.save(proposal);
         return RegistrationResult.accept();
