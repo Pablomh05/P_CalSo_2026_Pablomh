@@ -59,6 +59,9 @@ public class RegisterTrainingProposalUseCase {
         if (structureRejection.isPresent()) {
             return RegistrationResult.reject(structureRejection.orElseThrow());
         }
+        if (!proposal.hasAllowedIntensityFor(session)) {
+            return RegistrationResult.reject(RejectionReason.INTENSITY_NOT_ALLOWED);
+        }
 
         proposalRepository.save(proposal);
         return RegistrationResult.accept();

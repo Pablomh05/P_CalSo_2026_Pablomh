@@ -55,4 +55,10 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
         }
         return Optional.empty();
     }
+
+    public boolean hasAllowedIntensityFor(TrainingSession session) {
+        Objects.requireNonNull(session, "Training session is required");
+        return exercises.stream()
+                .allMatch(exercise -> exercise.isIntensityAllowedFor(session.level()));
+    }
 }
