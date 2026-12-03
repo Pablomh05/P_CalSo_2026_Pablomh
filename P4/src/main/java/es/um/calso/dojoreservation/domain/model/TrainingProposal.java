@@ -2,6 +2,7 @@ package es.um.calso.dojoreservation.domain.model;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 public record TrainingProposal(String id, String dojoId, String sessionId, int durationMinutes,
                                List<Exercise> exercises) {
@@ -32,5 +33,26 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
     public boolean fitsIn(TrainingSession session) {
         Objects.requireNonNull(session, "Training session is required");
         return durationMinutes <= session.maximumDurationMinutes();
+    }
+
+    public int totalExerciseDuration() {
+        return exercises.stream()
+                .mapToInt(Exercise::durationMinutes)
+                .sum();
+    }
+
+    public Optional<RejectionReason> validateExerciseStructure() {
+        if (exercises.isEmpty()) {
+            return Optional.of(RejectionReason.EXERCISES_REQUIRED);
+        }
+        boolean hasInvalidDuration = exercises.stream()
+                .anyMatch(exercise -> exercise.durationMinutes() <= 0);
+        if (hasInvalidDuration) {
+            return Optional.of(RejectionReason.INVALID_EXERCISE_DURATION);
+        }
+        if (totalExerciseDuration() != durationMinutes) {
+            return Optional.of(RejectionReason.EXERCISE_DURATION_MISMATCH);
+        }
+        return Optional.empty();
     }
 }
