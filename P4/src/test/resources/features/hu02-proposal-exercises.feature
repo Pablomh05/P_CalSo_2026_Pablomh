@@ -8,3 +8,9 @@ Feature: Register a detailed training proposal with technical and physical exerc
       | PHYSICAL  | 20       |         | LOW       |
     Then the proposal is accepted
     And detailed proposal "PROP-MIX-005A" can be retrieved with 45 minutes and 2 exercises for dojo "DOJO-01" and session "SES-001"
+
+  Scenario: BDD-05c - Reject a detailed proposal with an empty exercise list
+    Given dojo "DOJO-01" has the scheduled session "SES-001"
+    When the sensei registers detailed proposal "PROP-MIX-005C" of 45 minutes for session "SES-001" with no exercises
+    Then the proposal is rejected with reason "EXERCISES_REQUIRED"
+    And proposal "PROP-MIX-005C" is not stored
