@@ -29,11 +29,12 @@ public class RegisterTrainingProposalUseCase {
         if (durationMinutes <= 0) {
             return RegistrationResult.reject(RejectionReason.INVALID_PROPOSAL_DURATION);
         }
-        if (durationMinutes > session.maximumDurationMinutes()) {
+
+        TrainingProposal proposal = new TrainingProposal(proposalId, dojo.id(), session.id(), durationMinutes);
+        if (!proposal.fitsIn(session)) {
             return RegistrationResult.reject(RejectionReason.PROPOSAL_EXCEEDS_AVAILABLE_DURATION);
         }
 
-        TrainingProposal proposal = new TrainingProposal(proposalId, dojo.id(), session.id(), durationMinutes);
         proposalRepository.save(proposal);
         return RegistrationResult.accept();
     }

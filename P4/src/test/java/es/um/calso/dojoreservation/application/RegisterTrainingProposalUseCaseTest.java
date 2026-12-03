@@ -3,6 +3,10 @@ package es.um.calso.dojoreservation.application;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 import java.util.Optional;
 
@@ -76,5 +80,29 @@ class RegisterTrainingProposalUseCaseTest {
         assertFalse(result.accepted());
         assertEquals(Optional.of(RejectionReason.INVALID_PROPOSAL_DURATION), result.rejectionReason());
         assertTrue(proposalRepository.findById("PROP-003").isEmpty());
+    }
+
+    @Test
+    void testWhenProposalIsAcceptedThenCollaboratesWithRepositorySavingProposal() {
+        TrainingProposalRepository repositoryMock = mock(TrainingProposalRepository.class);
+        RegisterTrainingProposalUseCase useCaseWithMock =
+                new RegisterTrainingProposalUseCase(dojoRepository, repositoryMock);
+
+        RegistrationResult result = useCaseWithMock.register("DOJO-01", "SES-001", "PROP-001", 45);
+
+        assertTrue(result.accepted());
+        verify(repositoryMock).save(new TrainingProposal("PROP-001", "DOJO-01", "SES-001", 45));
+    }
+
+    @Test
+    void testWhenProposalIsRejectedThenNeverInvokesRepositorySave() {
+        TrainingProposalRepository repositoryMock = mock(TrainingProposalRepository.class);
+        RegisterTrainingProposalUseCase useCaseWithMock =
+                new RegisterTrainingProposalUseCase(dojoRepository, repositoryMock);
+
+        useCaseWithMock.register("DOJO-01", "SES-001", "PROP-002", 75);
+        useCaseWithMock.register("DOJO-01", "SES-001", "PROP-003", 0);
+
+        verify(repositoryMock, never()).save(any());
     }
 }
