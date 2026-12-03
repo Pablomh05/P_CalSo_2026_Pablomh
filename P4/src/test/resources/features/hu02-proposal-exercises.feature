@@ -23,3 +23,12 @@ Feature: Register a detailed training proposal with technical and physical exerc
       | PHYSICAL  | 45       |         | LOW       |
     Then the proposal is rejected with reason "INVALID_EXERCISE_DURATION"
     And proposal "PROP-MIX-005D" is not stored
+
+  Scenario: BDD-05b - Reject a detailed proposal when exercise durations do not match declared duration
+    Given dojo "DOJO-01" has the scheduled session "SES-001"
+    When the sensei registers detailed proposal "PROP-MIX-005B" of 50 minutes for session "SES-001" with exercises:
+      | type      | duration | weapons | intensity |
+      | TECHNICAL | 25       | BO      |           |
+      | PHYSICAL  | 20       |         | LOW       |
+    Then the proposal is rejected with reason "EXERCISE_DURATION_MISMATCH"
+    And proposal "PROP-MIX-005B" is not stored
