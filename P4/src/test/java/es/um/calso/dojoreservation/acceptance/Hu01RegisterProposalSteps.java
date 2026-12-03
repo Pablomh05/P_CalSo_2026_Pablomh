@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Optional;
 
 import es.um.calso.dojoreservation.application.RegisterTrainingProposalUseCase;
+import es.um.calso.dojoreservation.application.RegistrationResult;
 import es.um.calso.dojoreservation.domain.model.Dojo;
 import es.um.calso.dojoreservation.domain.model.TrainingProposal;
 import es.um.calso.dojoreservation.domain.port.DojoRepository;
@@ -24,7 +25,7 @@ public class Hu01RegisterProposalSteps {
             new RegisterTrainingProposalUseCase(dojoRepository, proposalRepository);
 
     private String selectedDojoId;
-    private boolean accepted;
+    private RegistrationResult lastResult;
 
     @Given("dojo {string} has the scheduled session {string}")
     public void dojoHasTheScheduledSession(String dojoId, String sessionId) {
@@ -37,12 +38,13 @@ public class Hu01RegisterProposalSteps {
 
     @When("the sensei registers proposal {string} of {int} minutes for session {string}")
     public void theSenseiRegistersProposalForSession(String proposalId, int durationMinutes, String sessionId) {
-        accepted = useCase.register(selectedDojoId, sessionId, proposalId, durationMinutes);
+        lastResult = useCase.register(selectedDojoId, sessionId, proposalId, durationMinutes);
     }
 
     @Then("the proposal is accepted")
     public void theProposalIsAccepted() {
-        assertTrue(accepted);
+        assertTrue(lastResult.accepted());
+        assertTrue(lastResult.rejectionReason().isEmpty());
     }
 
     @Then("proposal {string} can be retrieved with {int} minutes for dojo {string} and session {string}")

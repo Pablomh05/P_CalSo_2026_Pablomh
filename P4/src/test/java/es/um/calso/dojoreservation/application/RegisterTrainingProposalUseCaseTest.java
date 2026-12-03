@@ -31,9 +31,10 @@ class RegisterTrainingProposalUseCaseTest {
 
     @Test
     void testGivenScheduledSessionOf60MinutesWhenRegister45MinuteProposalThenAccepted() {
-        boolean accepted = useCase.register("DOJO-01", "SES-001", "PROP-001", 45);
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-001", 45);
 
-        assertTrue(accepted);
+        assertTrue(result.accepted());
+        assertTrue(result.rejectionReason().isEmpty());
     }
 
     @Test
@@ -51,16 +52,8 @@ class RegisterTrainingProposalUseCaseTest {
     }
 
     @Test
-    void testGivenZeroDurationProposalWhenRegisterThenRejectedAndNotStored() {
-        boolean accepted = useCase.register("DOJO-01", "SES-001", "PROP-003", 0);
-
-        assertFalse(accepted);
-        assertTrue(proposalRepository.findById("PROP-003").isEmpty());
-    }
-
-    @Test
-    void testGiven75MinuteProposalWhenRegisterWithOutcomeThenRejectedForExceedingDurationAndNotStored() {
-        RegistrationResult result = useCase.registerWithOutcome("DOJO-01", "SES-001", "PROP-002", 75);
+    void testGiven75MinuteProposalWhenRegisterThenRejectedForExceedingDurationAndNotStored() {
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-002", 75);
 
         assertFalse(result.accepted());
         assertEquals(Optional.of(RejectionReason.PROPOSAL_EXCEEDS_AVAILABLE_DURATION), result.rejectionReason());
@@ -68,8 +61,8 @@ class RegisterTrainingProposalUseCaseTest {
     }
 
     @Test
-    void testGiven61MinuteProposalWhenRegisterWithOutcomeThenRejectedForExceedingDurationAndNotStored() {
-        RegistrationResult result = useCase.registerWithOutcome("DOJO-01", "SES-001", "PROP-007", 61);
+    void testGiven61MinuteProposalWhenRegisterThenRejectedForExceedingDurationAndNotStored() {
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-007", 61);
 
         assertFalse(result.accepted());
         assertEquals(Optional.of(RejectionReason.PROPOSAL_EXCEEDS_AVAILABLE_DURATION), result.rejectionReason());
@@ -77,8 +70,8 @@ class RegisterTrainingProposalUseCaseTest {
     }
 
     @Test
-    void testGivenZeroDurationProposalWhenRegisterWithOutcomeThenRejectedForInvalidDurationAndNotStored() {
-        RegistrationResult result = useCase.registerWithOutcome("DOJO-01", "SES-001", "PROP-003", 0);
+    void testGivenZeroDurationProposalWhenRegisterThenRejectedForInvalidDurationAndNotStored() {
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-003", 0);
 
         assertFalse(result.accepted());
         assertEquals(Optional.of(RejectionReason.INVALID_PROPOSAL_DURATION), result.rejectionReason());

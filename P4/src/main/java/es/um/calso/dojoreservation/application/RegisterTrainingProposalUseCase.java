@@ -20,11 +20,7 @@ public class RegisterTrainingProposalUseCase {
         this.proposalRepository = Objects.requireNonNull(proposalRepository, "Proposal repository is required");
     }
 
-    public boolean register(String dojoId, String sessionId, String proposalId, int durationMinutes) {
-        return registerWithOutcome(dojoId, sessionId, proposalId, durationMinutes).accepted();
-    }
-
-    public RegistrationResult registerWithOutcome(String dojoId, String sessionId, String proposalId, int durationMinutes) {
+    public RegistrationResult register(String dojoId, String sessionId, String proposalId, int durationMinutes) {
         Dojo dojo = dojoRepository.findById(dojoId)
                 .orElseThrow(() -> new IllegalArgumentException("Dojo not found: " + dojoId));
         TrainingSession session = dojo.findSessionById(sessionId)
