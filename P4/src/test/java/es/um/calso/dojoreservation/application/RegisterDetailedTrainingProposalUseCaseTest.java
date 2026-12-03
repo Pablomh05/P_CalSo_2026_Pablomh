@@ -1,6 +1,7 @@
 package es.um.calso.dojoreservation.application;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import es.um.calso.dojoreservation.domain.model.Exercise;
 import es.um.calso.dojoreservation.domain.model.PhysicalExercise;
 import es.um.calso.dojoreservation.domain.model.PhysicalIntensity;
+import es.um.calso.dojoreservation.domain.model.RejectionReason;
 import es.um.calso.dojoreservation.domain.model.TechnicalExercise;
 import es.um.calso.dojoreservation.domain.model.TrainingProposal;
 import es.um.calso.dojoreservation.domain.model.Weapon;
@@ -54,5 +56,14 @@ class RegisterDetailedTrainingProposalUseCaseTest {
         assertEquals("SES-001", proposal.sessionId());
         assertEquals(45, proposal.durationMinutes());
         assertEquals(exercises, proposal.exercises());
+    }
+
+    @Test
+    void testGivenEmptyExercisesListWhenRegisterThenRejectedWithExercisesRequiredAndNotStored() {
+        RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-MIX-005C", 45, List.of());
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.EXERCISES_REQUIRED), result.rejectionReason());
+        assertTrue(proposalRepository.findById("PROP-MIX-005C").isEmpty());
     }
 }
