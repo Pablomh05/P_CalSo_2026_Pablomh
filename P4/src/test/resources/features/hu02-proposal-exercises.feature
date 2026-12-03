@@ -14,3 +14,12 @@ Feature: Register a detailed training proposal with technical and physical exerc
     When the sensei registers detailed proposal "PROP-MIX-005C" of 45 minutes for session "SES-001" with no exercises
     Then the proposal is rejected with reason "EXERCISES_REQUIRED"
     And proposal "PROP-MIX-005C" is not stored
+
+  Scenario: BDD-05d - Reject a detailed proposal when an exercise has zero duration
+    Given dojo "DOJO-01" has the scheduled session "SES-001"
+    When the sensei registers detailed proposal "PROP-MIX-005D" of 45 minutes for session "SES-001" with exercises:
+      | type      | duration | weapons | intensity |
+      | TECHNICAL | 0        | BO      |           |
+      | PHYSICAL  | 45       |         | LOW       |
+    Then the proposal is rejected with reason "INVALID_EXERCISE_DURATION"
+    And proposal "PROP-MIX-005D" is not stored
