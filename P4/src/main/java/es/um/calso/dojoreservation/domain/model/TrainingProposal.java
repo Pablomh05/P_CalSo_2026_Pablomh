@@ -1,8 +1,10 @@
 package es.um.calso.dojoreservation.domain.model;
 
+import java.util.List;
 import java.util.Objects;
 
-public record TrainingProposal(String id, String dojoId, String sessionId, int durationMinutes) {
+public record TrainingProposal(String id, String dojoId, String sessionId, int durationMinutes,
+                               List<Exercise> exercises) {
 
     public TrainingProposal {
         if (id == null || id.isBlank()) {
@@ -20,6 +22,11 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
         id = id.trim();
         dojoId = dojoId.trim();
         sessionId = sessionId.trim();
+        exercises = List.copyOf(Objects.requireNonNull(exercises, "Exercises list is required"));
+    }
+
+    public TrainingProposal(String id, String dojoId, String sessionId, int durationMinutes) {
+        this(id, dojoId, sessionId, durationMinutes, List.of());
     }
 
     public boolean fitsIn(TrainingSession session) {
