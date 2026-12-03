@@ -1,6 +1,7 @@
 package es.um.calso.dojoreservation.acceptance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Optional;
@@ -8,6 +9,7 @@ import java.util.Optional;
 import es.um.calso.dojoreservation.application.RegisterTrainingProposalUseCase;
 import es.um.calso.dojoreservation.application.RegistrationResult;
 import es.um.calso.dojoreservation.domain.model.Dojo;
+import es.um.calso.dojoreservation.domain.model.RejectionReason;
 import es.um.calso.dojoreservation.domain.model.TrainingProposal;
 import es.um.calso.dojoreservation.domain.port.DojoRepository;
 import es.um.calso.dojoreservation.domain.port.TrainingProposalRepository;
@@ -47,6 +49,12 @@ public class Hu01RegisterProposalSteps {
         assertTrue(lastResult.rejectionReason().isEmpty());
     }
 
+    @Then("the proposal is rejected with reason {string}")
+    public void theProposalIsRejectedWithReason(String expectedReason) {
+        assertFalse(lastResult.accepted());
+        assertEquals(Optional.of(RejectionReason.valueOf(expectedReason)), lastResult.rejectionReason());
+    }
+
     @Then("proposal {string} can be retrieved with {int} minutes for dojo {string} and session {string}")
     public void proposalCanBeRetrieved(String proposalId, int durationMinutes, String dojoId, String sessionId) {
         Optional<TrainingProposal> retrieved = proposalRepository.findById(proposalId);
@@ -57,5 +65,11 @@ public class Hu01RegisterProposalSteps {
         assertEquals(durationMinutes, proposal.durationMinutes());
         assertEquals(dojoId, proposal.dojoId());
         assertEquals(sessionId, proposal.sessionId());
+    }
+
+    @Then("proposal {string} is not stored")
+    public void proposalIsNotStored(String proposalId) {
+        assertTrue(proposalRepository.findById(proposalId).isEmpty(),
+                "Expected rejected proposal not to be stored: " + proposalId);
     }
 }
