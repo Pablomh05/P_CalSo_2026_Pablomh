@@ -60,6 +60,11 @@ public class RegisterTrainingProposalUseCase {
         if (proposal.exercises().isEmpty()) {
             return RegistrationResult.reject(RejectionReason.EXERCISES_REQUIRED);
         }
+        boolean hasInvalidExerciseDuration = proposal.exercises().stream()
+                .anyMatch(exercise -> exercise.durationMinutes() <= 0);
+        if (hasInvalidExerciseDuration) {
+            return RegistrationResult.reject(RejectionReason.INVALID_EXERCISE_DURATION);
+        }
 
         proposalRepository.save(proposal);
         return RegistrationResult.accept();
