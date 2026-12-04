@@ -18,7 +18,7 @@ class CombinedExerciseTest {
     private static final Weapon NUNCHAKU = new Weapon("NUNCHAKU");
 
     @Test
-    void testCombinedExerciseComposesTechnicalAndPhysicalAndSumsDurations() {
+    void testGivenTechnicalAndPhysicalComponentsWhenCombinedCreatedThenSumsDurationsAndImplementsExercise() {
         TechnicalExercise technical = new TechnicalExercise(15, Set.of(BO));
         PhysicalExercise physical = new PhysicalExercise(15, PhysicalIntensity.LOW);
 
@@ -31,7 +31,7 @@ class CombinedExerciseTest {
     }
 
     @Test
-    void testCombinedExerciseRejectsNullComponents() {
+    void testGivenNullComponentWhenCombinedCreatedThenThrowsNullPointerException() {
         TechnicalExercise technical = new TechnicalExercise(15, Set.of(BO));
         PhysicalExercise physical = new PhysicalExercise(15, PhysicalIntensity.LOW);
 
@@ -40,7 +40,7 @@ class CombinedExerciseTest {
     }
 
     @Test
-    void testCombinedExerciseDelegatesWeaponAvailabilityToTechnicalComponent() {
+    void testGivenCombinedExerciseWhenCheckingWeaponsInDojoThenDelegatesToTechnicalComponent() {
         Dojo dojo = new Dojo("DOJO-01", "Dojo Central", Money.euros("40"),
                 Set.of(BO, new Weapon("KATANA")));
 
@@ -58,7 +58,7 @@ class CombinedExerciseTest {
     }
 
     @Test
-    void testCombinedExerciseDelegatesIntensityValidationToPhysicalComponent() {
+    void testGivenCombinedExerciseWhenCheckingIntensityForLevelThenDelegatesToPhysicalComponent() {
         CombinedExercise lowIntensity = new CombinedExercise(
                 new TechnicalExercise(15, Set.of(BO)),
                 new PhysicalExercise(15, PhysicalIntensity.LOW)
@@ -75,7 +75,7 @@ class CombinedExerciseTest {
     }
 
     @Test
-    void testCombinedExerciseBalanceRuleBoundaries() {
+    void testGivenCombinedExerciseDurationsWhenCheckingBalanceThenRespectsFortyToSixtyPercentBoundaries() {
         assertTrue(combined(15, 15).isBalanced());
         assertTrue(combined(12, 18).isBalanced());
         assertTrue(combined(18, 12).isBalanced());
@@ -87,7 +87,7 @@ class CombinedExerciseTest {
     }
 
     @Test
-    void testCombinedExerciseRequiresBothComponentsToHavePositiveDuration() {
+    void testGivenCombinedExerciseWithZeroComponentWhenValidatingDurationThenRejectsAsInvalidExerciseDuration() {
         assertTrue(combined(15, 15).hasPositiveDuration());
         assertFalse(combined(0, 30).hasPositiveDuration());
         assertFalse(combined(30, 0).hasPositiveDuration());

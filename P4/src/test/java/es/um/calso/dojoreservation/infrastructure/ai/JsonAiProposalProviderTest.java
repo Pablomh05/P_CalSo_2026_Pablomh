@@ -20,13 +20,13 @@ class JsonAiProposalProviderTest {
     }
 
     @Test
-    void testWhenRawResponseIsNullOrBlankThenReturnsExternalResponseInvalid() {
+    void testGivenNullOrBlankRawResponseWhenFetchingProposalThenReturnsExternalResponseInvalid() {
         assertEquals(Optional.of(RejectionReason.EXTERNAL_RESPONSE_INVALID), fetchWithRawResponse(null).failureReason());
         assertEquals(Optional.of(RejectionReason.EXTERNAL_RESPONSE_INVALID), fetchWithRawResponse("   ").failureReason());
     }
 
     @Test
-    void testWhenJsonRootIsNotAnObjectThenReturnsExternalResponseInvalid() {
+    void testGivenNonObjectJsonRootWhenFetchingProposalThenReturnsExternalResponseInvalid() {
         AiProposalFetchResult result = fetchWithRawResponse("[1, 2, 3]");
 
         assertTrue(result.draft().isEmpty());
@@ -34,7 +34,7 @@ class JsonAiProposalProviderTest {
     }
 
     @Test
-    void testWhenExerciseTypeIsUnsupportedThenReturnsExternalResponseInvalid() {
+    void testGivenUnsupportedExerciseTypeJsonWhenFetchingProposalThenReturnsExternalResponseInvalid() {
         String unsupportedTypeJson = """
                 {
                   "proposalId": "PROP-IA-999",
@@ -51,7 +51,7 @@ class JsonAiProposalProviderTest {
     }
 
     @Test
-    void testWhenCombinedDeclaredDurationDoesNotMatchComponentSumThenReturnsExternalResponseInvalid() {
+    void testGivenCombinedDurationMismatchJsonWhenFetchingProposalThenReturnsExternalResponseInvalid() {
         String mismatchedCombinedJson = """
                 {
                   "proposalId": "PROP-IA-010",
@@ -80,7 +80,7 @@ class JsonAiProposalProviderTest {
     }
 
     @Test
-    void testWhenCombinedExerciseMissesComponentObjectThenReturnsExternalResponseInvalid() {
+    void testGivenCombinedMissingComponentJsonWhenFetchingProposalThenReturnsExternalResponseInvalid() {
         String missingPhysicalJson = """
                 {
                   "proposalId": "PROP-IA-010",

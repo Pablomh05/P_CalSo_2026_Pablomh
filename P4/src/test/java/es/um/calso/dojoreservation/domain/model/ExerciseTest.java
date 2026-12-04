@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class ExerciseTest {
 
     @Test
-    void testPhysicalIntensityMatrixAcrossAllTrainingLevels() {
+    void testGivenAllTrainingLevelsWhenCheckingPhysicalIntensityThenMatchesAllowedMatrix() {
         assertTrue(PhysicalIntensity.LOW.isAllowedFor(TrainingLevel.BEGINNER));
         assertFalse(PhysicalIntensity.MEDIUM.isAllowedFor(TrainingLevel.BEGINNER));
         assertFalse(PhysicalIntensity.HIGH.isAllowedFor(TrainingLevel.BEGINNER));
@@ -27,7 +27,7 @@ class ExerciseTest {
     }
 
     @Test
-    void testTechnicalExerciseValidatesWeaponsAndRejectsNullEntries() {
+    void testGivenTechnicalExerciseWhenValidatingWeaponsThenChecksAvailabilityAndRejectsNullEntries() {
         assertThrows(NullPointerException.class, () -> new TechnicalExercise(20, null));
         Set<Weapon> weaponsWithNull = Collections.singleton(null);
         assertThrows(IllegalArgumentException.class, () -> new TechnicalExercise(20, weaponsWithNull));
@@ -46,7 +46,7 @@ class ExerciseTest {
     }
 
     @Test
-    void testPhysicalExerciseValidatesIntensityAndAlwaysPassesWeaponAvailability() {
+    void testGivenPhysicalExerciseWhenValidatingRulesThenChecksIntensityAndPassesWeaponsAndBalance() {
         assertThrows(NullPointerException.class, () -> new PhysicalExercise(20, null));
 
         Dojo dojo = new Dojo("DOJO-01", "Dojo Central", Money.euros("40"), Set.of());

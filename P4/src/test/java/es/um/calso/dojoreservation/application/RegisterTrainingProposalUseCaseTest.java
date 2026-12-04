@@ -56,7 +56,7 @@ class RegisterTrainingProposalUseCaseTest {
     }
 
     @Test
-    void testGiven75MinuteProposalWhenRegisterThenRejectedForExceedingDurationAndNotStored() {
+    void testGivenProposalExceedingSessionWith75MinutesWhenRegisterThenRejectedForExceedingDurationAndNotStored() {
         RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-002", 75);
 
         assertFalse(result.accepted());
@@ -65,7 +65,7 @@ class RegisterTrainingProposalUseCaseTest {
     }
 
     @Test
-    void testGiven61MinuteProposalWhenRegisterThenRejectedForExceedingDurationAndNotStored() {
+    void testGivenProposalExceedingSessionWith61MinutesWhenRegisterThenRejectedForExceedingDurationAndNotStored() {
         RegistrationResult result = useCase.register("DOJO-01", "SES-001", "PROP-007", 61);
 
         assertFalse(result.accepted());
@@ -83,7 +83,7 @@ class RegisterTrainingProposalUseCaseTest {
     }
 
     @Test
-    void testWhenProposalIsAcceptedThenCollaboratesWithRepositorySavingProposal() {
+    void testGivenValidProposalWhenAcceptedThenCollaboratesWithRepositorySavingProposal() {
         TrainingProposalRepository repositoryMock = mock(TrainingProposalRepository.class);
         RegisterTrainingProposalUseCase useCaseWithMock =
                 new RegisterTrainingProposalUseCase(dojoRepository, repositoryMock);
@@ -95,7 +95,7 @@ class RegisterTrainingProposalUseCaseTest {
     }
 
     @Test
-    void testWhenProposalIsRejectedThenNeverInvokesRepositorySave() {
+    void testGivenInvalidProposalWhenRejectedThenNeverInvokesRepositorySave() {
         TrainingProposalRepository repositoryMock = mock(TrainingProposalRepository.class);
         RegisterTrainingProposalUseCase useCaseWithMock =
                 new RegisterTrainingProposalUseCase(dojoRepository, repositoryMock);

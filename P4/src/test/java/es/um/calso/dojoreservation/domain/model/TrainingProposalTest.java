@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 class TrainingProposalTest {
 
     @Test
-    void testCreatesValidProposalAndTrimsIdentifiers() {
+    void testGivenIdentifiersWithWhitespaceWhenCreatingProposalThenTrimsIdentifiers() {
         TrainingProposal proposal = new TrainingProposal(" PROP-001 ", " DOJO-01 ", " SES-001 ", 45);
 
         assertEquals("PROP-001", proposal.id());
@@ -24,7 +24,7 @@ class TrainingProposalTest {
     }
 
     @Test
-    void testRejectsNullOrBlankIdentifiers() {
+    void testGivenNullOrBlankIdentifiersWhenCreatingProposalThenThrowsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> new TrainingProposal(null, "DOJO-01", "SES-001", 30));
         assertThrows(IllegalArgumentException.class, () -> new TrainingProposal(" ", "DOJO-01", "SES-001", 30));
         assertThrows(IllegalArgumentException.class, () -> new TrainingProposal("PROP-001", " ", "SES-001", 30));
@@ -32,13 +32,13 @@ class TrainingProposalTest {
     }
 
     @Test
-    void testRejectsNonPositiveDuration() {
+    void testGivenNonPositiveDurationWhenCreatingProposalThenThrowsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> new TrainingProposal("PROP-003", "DOJO-01", "SES-001", 0));
         assertThrows(IllegalArgumentException.class, () -> new TrainingProposal("PROP-003", "DOJO-01", "SES-001", -10));
     }
 
     @Test
-    void testFitsInSessionRespectsMaximumDurationBoundary() {
+    void testGivenScheduledSessionWhenCheckingFitsInThenRespectsMaximumDurationBoundary() {
         TrainingSession session = new TrainingSession("SES-001", 60, TrainingLevel.BEGINNER);
 
         assertTrue(new TrainingProposal("PROP-006", "DOJO-01", "SES-001", 1).fitsIn(session));
@@ -47,7 +47,7 @@ class TrainingProposalTest {
     }
 
     @Test
-    void testValidateExerciseStructureAcceptsMatchingPositiveExercises() {
+    void testGivenMatchingPositiveExercisesWhenValidatingStructureThenReturnsNoRejection() {
         List<Exercise> exercises = List.of(
                 new TechnicalExercise(25, Set.of(new Weapon("BO"))),
                 new PhysicalExercise(20, PhysicalIntensity.LOW)
@@ -59,7 +59,7 @@ class TrainingProposalTest {
     }
 
     @Test
-    void testValidateExerciseStructureRejectsEmptyInvalidDurationAndMismatchInPriorityOrder() {
+    void testGivenInvalidExerciseStructuresWhenValidatingThenRejectsInPriorityOrder() {
         TrainingProposal emptyProposal = new TrainingProposal("PROP-EMPTY", "DOJO-01", "SES-001", 45, List.of());
         assertEquals(Optional.of(RejectionReason.EXERCISES_REQUIRED), emptyProposal.validateExerciseStructure());
 
