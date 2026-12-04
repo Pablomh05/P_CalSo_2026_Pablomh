@@ -87,6 +87,10 @@ class RequestAiTrainingProposalUseCaseTest {
             }
             """;
 
+    private static final String ACCESS_ERROR_BDD09_JSON = """
+            {"error": "Invalid access"}
+            """;
+
     private DojoRepository dojoRepository;
     private TrainingProposalRepository proposalRepository;
     private RegisterTrainingProposalUseCase registerUseCase;
@@ -174,5 +178,36 @@ class RequestAiTrainingProposalUseCaseTest {
         assertFalse(result.accepted());
         assertEquals(Optional.of(RejectionReason.EXTERNAL_RESPONSE_INVALID), result.rejectionReason());
         assertTrue(proposalRepository.findBySession(DOJO_ID, SESSION_ID).isEmpty());
+    }
+
+    @Test
+    void testGivenProviderAccessErrorJsonWhenRequestedThenRejectedAsAiServiceUnavailableAndNothingStoredForSession() {
+        AiRawResponseClient stubClient = (dojoId, sessionId) -> ACCESS_ERROR_BDD09_JSON;
+        AiProposalProvider provider = new JsonAiProposalProvider(stubClient);
+        RequestAiTrainingProposalUseCase useCase = new RequestAiTrainingProposalUseCase(provider, registerUseCase);
+
+        RegistrationResult result = useCase.request(DOJO_ID, SESSION_ID);
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.AI_SERVICE_UNAVAILABLE), result.rejectionReason());
+        assertTrue(proposalRepository.findBySession(DOJO_ID, SESSION_ID).isEmpty());
+    }
+
+    @Test
+    void testGivenAiClientThrowsExceptionWhenRequestedThenRejectedAsAiServiceUnavailableAndNeverSavesProposal() {
+        TrainingProposalRepository repositoryMock = mock(TrainingProposalRepository.class);
+        RegisterTrainingProposalUseCase registerWithMock =
+                new RegisterTrainingProposalUseCase(dojoRepository, repositoryMock);
+        AiRawResponseClient failingClient = (dojoId, sessionId) -> {
+            throw new IllegalStateException("AI endpoint unreachable");
+        };
+        AiProposalProvider provider = new JsonAiProposalProvider(failingClient);
+        RequestAiTrainingProposalUseCase useCase = new RequestAiTrainingProposalUseCase(provider, registerWithMock);
+
+        RegistrationResult result = useCase.request(DOJO_ID, SESSION_ID);
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.AI_SERVICE_UNAVAILABLE), result.rejectionReason());
+        verify(repositoryMock, never()).save(any());
     }
 }
