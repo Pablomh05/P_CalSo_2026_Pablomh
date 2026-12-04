@@ -3,6 +3,10 @@ package es.um.calso.dojoreservation.application;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 import java.util.List;
 import java.util.Optional;
@@ -47,6 +51,38 @@ class RequestAiTrainingProposalUseCaseTest {
               "durationMinutes": 75,
               "exercises": [
                 {"type": "PHYSICAL", "description": "High-intensity conditioning", "durationMinutes": 75, "intensity": "HIGH"}
+              ]
+            }
+            """;
+
+    private static final String MALFORMED_BDD08_JSON = """
+            {
+              "proposalId": "PROP-IA-010",
+              "durationMinutes": 30,
+              {
+                "type": "COMBINED",
+                "description": "Basic mixed training",
+                "durationMinutes": 30,
+                "technical": {
+                  "description": "BO basics",
+                  "durationMinutes": 15,
+                  "requiredWeapons": ["BO"]
+                },
+                "physical": {
+                  "description": "Mobility",
+                  "durationMinutes": 15,
+                  "intensity": "LOW"
+                }
+              }
+            }
+            """;
+
+    private static final String MISSING_DESCRIPTION_JSON = """
+            {
+              "proposalId": "PROP-IA-008",
+              "durationMinutes": 20,
+              "exercises": [
+                {"type": "PHYSICAL", "durationMinutes": 20, "intensity": "LOW"}
               ]
             }
             """;
@@ -97,5 +133,46 @@ class RequestAiTrainingProposalUseCaseTest {
         assertFalse(result.accepted());
         assertEquals(Optional.of(RejectionReason.PROPOSAL_EXCEEDS_AVAILABLE_DURATION), result.rejectionReason());
         assertTrue(proposalRepository.findById("PROP-IA-002").isEmpty());
+    }
+
+    @Test
+    void testGivenMalformedAiJsonWhenRequestedThenRejectedAsExternalResponseInvalidAndNothingStoredForSession() {
+        AiRawResponseClient stubClient = (dojoId, sessionId) -> MALFORMED_BDD08_JSON;
+        AiProposalProvider provider = new JsonAiProposalProvider(stubClient);
+        RequestAiTrainingProposalUseCase useCase = new RequestAiTrainingProposalUseCase(provider, registerUseCase);
+
+        RegistrationResult result = useCase.request(DOJO_ID, SESSION_ID);
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.EXTERNAL_RESPONSE_INVALID), result.rejectionReason());
+        assertTrue(proposalRepository.findBySession(DOJO_ID, SESSION_ID).isEmpty());
+    }
+
+    @Test
+    void testGivenMalformedAiJsonWhenRequestedThenNeverInvokesRepositorySave() {
+        TrainingProposalRepository repositoryMock = mock(TrainingProposalRepository.class);
+        RegisterTrainingProposalUseCase registerWithMock =
+                new RegisterTrainingProposalUseCase(dojoRepository, repositoryMock);
+        AiProposalProvider provider = new JsonAiProposalProvider((dojoId, sessionId) -> MALFORMED_BDD08_JSON);
+        RequestAiTrainingProposalUseCase useCase = new RequestAiTrainingProposalUseCase(provider, registerWithMock);
+
+        RegistrationResult result = useCase.request(DOJO_ID, SESSION_ID);
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.EXTERNAL_RESPONSE_INVALID), result.rejectionReason());
+        verify(repositoryMock, never()).save(any());
+    }
+
+    @Test
+    void testGivenAiJsonMissingRequiredDescriptionWhenRequestedThenRejectedAsExternalResponseInvalid() {
+        AiRawResponseClient stubClient = (dojoId, sessionId) -> MISSING_DESCRIPTION_JSON;
+        AiProposalProvider provider = new JsonAiProposalProvider(stubClient);
+        RequestAiTrainingProposalUseCase useCase = new RequestAiTrainingProposalUseCase(provider, registerUseCase);
+
+        RegistrationResult result = useCase.request(DOJO_ID, SESSION_ID);
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.EXTERNAL_RESPONSE_INVALID), result.rejectionReason());
+        assertTrue(proposalRepository.findBySession(DOJO_ID, SESSION_ID).isEmpty());
     }
 }
