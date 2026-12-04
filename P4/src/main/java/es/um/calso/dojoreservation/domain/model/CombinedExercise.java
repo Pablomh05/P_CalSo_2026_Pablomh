@@ -18,4 +18,9 @@ public record CombinedExercise(TechnicalExercise technical, PhysicalExercise phy
     public boolean areWeaponsAvailableIn(Dojo dojo) {
         return technical.areWeaponsAvailableIn(dojo);
     }
+
+    @Override
+    public boolean isIntensityAllowedFor(TrainingLevel level) {
+        return physical.isIntensityAllowedFor(level);
+    }
 }
