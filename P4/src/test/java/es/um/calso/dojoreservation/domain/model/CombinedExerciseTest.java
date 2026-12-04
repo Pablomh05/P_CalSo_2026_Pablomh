@@ -71,4 +71,23 @@ class CombinedExerciseTest {
         assertFalse(highIntensity.isIntensityAllowedFor(TrainingLevel.INTERMEDIATE));
         assertTrue(highIntensity.isIntensityAllowedFor(TrainingLevel.ADVANCED));
     }
+
+    @Test
+    void testCombinedExerciseBalanceRuleBoundaries() {
+        assertTrue(combined(15, 15).isBalanced());
+        assertTrue(combined(12, 18).isBalanced());
+        assertTrue(combined(18, 12).isBalanced());
+
+        assertFalse(combined(39, 61).isBalanced());
+        assertFalse(combined(61, 39).isBalanced());
+        assertFalse(combined(24, 6).isBalanced());
+        assertFalse(combined(0, 30).isBalanced());
+    }
+
+    private CombinedExercise combined(int technicalMinutes, int physicalMinutes) {
+        return new CombinedExercise(
+                new TechnicalExercise(technicalMinutes, Set.of(BO)),
+                new PhysicalExercise(physicalMinutes, PhysicalIntensity.LOW)
+        );
+    }
 }

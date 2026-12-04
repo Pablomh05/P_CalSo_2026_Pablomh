@@ -159,6 +159,28 @@ class RequestAiTrainingProposalUseCaseTest {
             }
             """;
 
+    private static final String COMBINED_UNBALANCED_BDD13D_JSON = """
+            {
+              "proposalId": "PROP-IA-013",
+              "durationMinutes": 30,
+              "exercises": [{
+                "type": "COMBINED",
+                "description": "Unbalanced mixed training",
+                "durationMinutes": 30,
+                "technical": {
+                  "description": "Extended BO kata",
+                  "durationMinutes": 24,
+                  "requiredWeapons": ["BO"]
+                },
+                "physical": {
+                  "description": "Brief mobility",
+                  "durationMinutes": 6,
+                  "intensity": "LOW"
+                }
+              }]
+            }
+            """;
+
     private DojoRepository dojoRepository;
     private TrainingProposalRepository proposalRepository;
     private RegisterTrainingProposalUseCase registerUseCase;
@@ -302,5 +324,14 @@ class RequestAiTrainingProposalUseCaseTest {
         assertFalse(result.accepted());
         assertEquals(Optional.of(RejectionReason.INTENSITY_NOT_ALLOWED), result.rejectionReason());
         assertTrue(proposalRepository.findById("PROP-IA-012").isEmpty());
+    }
+
+    @Test
+    void testGivenUnbalancedCombinedAiProposalWhenRequestedThenRejectedAndNotStored() {
+        RegistrationResult result = requestWithRawJson(COMBINED_UNBALANCED_BDD13D_JSON);
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.UNBALANCED_COMBINED_EXERCISE), result.rejectionReason());
+        assertTrue(proposalRepository.findById("PROP-IA-013").isEmpty());
     }
 }
