@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -82,6 +84,18 @@ class CombinedExerciseTest {
         assertFalse(combined(61, 39).isBalanced());
         assertFalse(combined(24, 6).isBalanced());
         assertFalse(combined(0, 30).isBalanced());
+    }
+
+    @Test
+    void testCombinedExerciseRequiresBothComponentsToHavePositiveDuration() {
+        assertTrue(combined(15, 15).hasPositiveDuration());
+        assertFalse(combined(0, 30).hasPositiveDuration());
+        assertFalse(combined(30, 0).hasPositiveDuration());
+
+        TrainingProposal proposalWithZeroComponent = new TrainingProposal(
+                "PROP-ZERO-COMP", "DOJO-01", "SES-001", 30, List.of(combined(0, 30)));
+        assertEquals(Optional.of(RejectionReason.INVALID_EXERCISE_DURATION),
+                proposalWithZeroComponent.validateExerciseStructure());
     }
 
     private CombinedExercise combined(int technicalMinutes, int physicalMinutes) {

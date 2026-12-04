@@ -48,7 +48,7 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
             return Optional.of(RejectionReason.EXERCISES_REQUIRED);
         }
         boolean hasInvalidDuration = exercises.stream()
-                .anyMatch(exercise -> exercise.durationMinutes() <= 0);
+                .anyMatch(exercise -> !exercise.hasPositiveDuration());
         if (hasInvalidDuration) {
             return Optional.of(RejectionReason.INVALID_EXERCISE_DURATION);
         }
