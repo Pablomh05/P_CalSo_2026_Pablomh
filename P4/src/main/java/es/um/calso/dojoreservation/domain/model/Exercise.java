@@ -8,6 +8,10 @@ public interface Exercise {
         return true;
     }
 
+    default boolean isBalanced() {
+        return true;
+    }
+
     default boolean areWeaponsAvailableIn(Dojo dojo) {
         return true;
     }

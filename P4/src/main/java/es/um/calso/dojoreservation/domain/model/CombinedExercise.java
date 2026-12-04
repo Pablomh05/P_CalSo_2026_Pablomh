@@ -15,6 +15,20 @@ public record CombinedExercise(TechnicalExercise technical, PhysicalExercise phy
     }
 
     @Override
+    public boolean isBalanced() {
+        int total = durationMinutes();
+        if (total <= 0 || technical.durationMinutes() <= 0 || physical.durationMinutes() <= 0) {
+            return false;
+        }
+        return isWithinFortyToSixtyPercent(technical.durationMinutes(), total)
+                && isWithinFortyToSixtyPercent(physical.durationMinutes(), total);
+    }
+
+    private boolean isWithinFortyToSixtyPercent(int partMinutes, int totalMinutes) {
+        return partMinutes * 100 >= totalMinutes * 40 && partMinutes * 100 <= totalMinutes * 60;
+    }
+
+    @Override
     public boolean areWeaponsAvailableIn(Dojo dojo) {
         return technical.areWeaponsAvailableIn(dojo);
     }
