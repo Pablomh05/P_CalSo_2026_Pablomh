@@ -126,3 +126,31 @@ Feature: Request and evaluate AI-suggested training proposals
     When the sensei requests an AI proposal for session "SES-001"
     Then the AI proposal is rejected with reason "REQUIRED_WEAPON_UNAVAILABLE"
     And AI proposal "PROP-IA-011" is not stored
+
+  Scenario: BDD-12 - Reject a combined AI proposal when physical intensity is not allowed
+    Given the sensei selects scheduled session "SES-001" of dojo "DOJO-01"
+    And the AI provider returns the JSON response:
+      """
+      {
+        "proposalId": "PROP-IA-012",
+        "durationMinutes": 30,
+        "exercises": [{
+          "type": "COMBINED",
+          "description": "High-intensity mixed training",
+          "durationMinutes": 30,
+          "technical": {
+            "description": "BO basics",
+            "durationMinutes": 15,
+            "requiredWeapons": ["BO"]
+          },
+          "physical": {
+            "description": "Explosive sprints",
+            "durationMinutes": 15,
+            "intensity": "HIGH"
+          }
+        }]
+      }
+      """
+    When the sensei requests an AI proposal for session "SES-001"
+    Then the AI proposal is rejected with reason "INTENSITY_NOT_ALLOWED"
+    And AI proposal "PROP-IA-012" is not stored
