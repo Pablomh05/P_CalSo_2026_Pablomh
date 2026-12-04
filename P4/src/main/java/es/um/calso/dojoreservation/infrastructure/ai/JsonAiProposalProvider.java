@@ -35,7 +35,12 @@ public class JsonAiProposalProvider implements AiProposalProvider {
 
     @Override
     public AiProposalFetchResult fetchProposal(String dojoId, String sessionId) {
-        String rawJson = rawResponseClient.fetchRawProposal(dojoId, sessionId);
+        String rawJson;
+        try {
+            rawJson = rawResponseClient.fetchRawProposal(dojoId, sessionId);
+        } catch (RuntimeException e) {
+            return AiProposalFetchResult.failure(RejectionReason.AI_SERVICE_UNAVAILABLE);
+        }
         if (rawJson == null || rawJson.isBlank()) {
             return AiProposalFetchResult.failure(RejectionReason.EXTERNAL_RESPONSE_INVALID);
         }
@@ -43,6 +48,9 @@ public class JsonAiProposalProvider implements AiProposalProvider {
             JsonNode root = objectMapper.readTree(rawJson);
             if (root == null || !root.isObject()) {
                 return AiProposalFetchResult.failure(RejectionReason.EXTERNAL_RESPONSE_INVALID);
+            }
+            if (root.hasNonNull("error")) {
+                return AiProposalFetchResult.failure(RejectionReason.AI_SERVICE_UNAVAILABLE);
             }
             String proposalId = requireNonBlankText(root, "proposalId");
             int durationMinutes = requireInt(root, FIELD_DURATION_MINUTES);
