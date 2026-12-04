@@ -80,6 +80,8 @@ class CombinedExerciseTest {
         assertTrue(combined(12, 18).isBalanced());
         assertTrue(combined(18, 12).isBalanced());
 
+        assertFalse(combined(11, 19).isBalanced());
+        assertFalse(combined(19, 11).isBalanced());
         assertFalse(combined(39, 61).isBalanced());
         assertFalse(combined(61, 39).isBalanced());
         assertFalse(combined(24, 6).isBalanced());
