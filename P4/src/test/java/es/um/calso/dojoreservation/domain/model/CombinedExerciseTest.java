@@ -54,4 +54,21 @@ class CombinedExerciseTest {
         assertTrue(available.areWeaponsAvailableIn(dojo));
         assertFalse(unavailable.areWeaponsAvailableIn(dojo));
     }
+
+    @Test
+    void testCombinedExerciseDelegatesIntensityValidationToPhysicalComponent() {
+        CombinedExercise lowIntensity = new CombinedExercise(
+                new TechnicalExercise(15, Set.of(BO)),
+                new PhysicalExercise(15, PhysicalIntensity.LOW)
+        );
+        CombinedExercise highIntensity = new CombinedExercise(
+                new TechnicalExercise(15, Set.of(BO)),
+                new PhysicalExercise(15, PhysicalIntensity.HIGH)
+        );
+
+        assertTrue(lowIntensity.isIntensityAllowedFor(TrainingLevel.BEGINNER));
+        assertFalse(highIntensity.isIntensityAllowedFor(TrainingLevel.BEGINNER));
+        assertFalse(highIntensity.isIntensityAllowedFor(TrainingLevel.INTERMEDIATE));
+        assertTrue(highIntensity.isIntensityAllowedFor(TrainingLevel.ADVANCED));
+    }
 }

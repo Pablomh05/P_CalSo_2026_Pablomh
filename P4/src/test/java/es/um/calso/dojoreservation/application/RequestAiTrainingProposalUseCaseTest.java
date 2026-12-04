@@ -137,6 +137,28 @@ class RequestAiTrainingProposalUseCaseTest {
             }
             """;
 
+    private static final String COMBINED_DISALLOWED_INTENSITY_BDD12_JSON = """
+            {
+              "proposalId": "PROP-IA-012",
+              "durationMinutes": 30,
+              "exercises": [{
+                "type": "COMBINED",
+                "description": "High-intensity mixed training",
+                "durationMinutes": 30,
+                "technical": {
+                  "description": "BO basics",
+                  "durationMinutes": 15,
+                  "requiredWeapons": ["BO"]
+                },
+                "physical": {
+                  "description": "Explosive sprints",
+                  "durationMinutes": 15,
+                  "intensity": "HIGH"
+                }
+              }]
+            }
+            """;
+
     private DojoRepository dojoRepository;
     private TrainingProposalRepository proposalRepository;
     private RegisterTrainingProposalUseCase registerUseCase;
@@ -271,5 +293,14 @@ class RequestAiTrainingProposalUseCaseTest {
         assertFalse(result.accepted());
         assertEquals(Optional.of(RejectionReason.REQUIRED_WEAPON_UNAVAILABLE), result.rejectionReason());
         assertTrue(proposalRepository.findById("PROP-IA-011").isEmpty());
+    }
+
+    @Test
+    void testGivenCombinedAiProposalWithDisallowedIntensityWhenRequestedThenRejectedAndNotStored() {
+        RegistrationResult result = requestWithRawJson(COMBINED_DISALLOWED_INTENSITY_BDD12_JSON);
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.INTENSITY_NOT_ALLOWED), result.rejectionReason());
+        assertTrue(proposalRepository.findById("PROP-IA-012").isEmpty());
     }
 }
