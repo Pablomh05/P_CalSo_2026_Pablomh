@@ -13,4 +13,9 @@ public record CombinedExercise(TechnicalExercise technical, PhysicalExercise phy
     public int durationMinutes() {
         return technical.durationMinutes() + physical.durationMinutes();
     }
+
+    @Override
+    public boolean areWeaponsAvailableIn(Dojo dojo) {
+        return technical.areWeaponsAvailableIn(dojo);
+    }
 }
