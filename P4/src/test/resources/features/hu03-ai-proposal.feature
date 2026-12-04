@@ -16,3 +16,19 @@ Feature: Request and evaluate AI-suggested training proposals
     When the sensei requests an AI proposal for session "SES-001"
     Then the AI proposal is accepted
     And AI proposal "PROP-IA-001" can be retrieved with 45 minutes and 2 exercises for dojo "DOJO-01" and session "SES-001"
+
+  Scenario: BDD-07 - Reject an AI proposal that exceeds available session duration
+    Given the sensei selects scheduled session "SES-001" of dojo "DOJO-01"
+    And the AI provider returns the JSON response:
+      """
+      {
+        "proposalId": "PROP-IA-002",
+        "durationMinutes": 75,
+        "exercises": [
+          {"type": "PHYSICAL", "description": "High-intensity conditioning", "durationMinutes": 75, "intensity": "HIGH"}
+        ]
+      }
+      """
+    When the sensei requests an AI proposal for session "SES-001"
+    Then the AI proposal is rejected with reason "PROPOSAL_EXCEEDS_AVAILABLE_DURATION"
+    And AI proposal "PROP-IA-002" is not stored
