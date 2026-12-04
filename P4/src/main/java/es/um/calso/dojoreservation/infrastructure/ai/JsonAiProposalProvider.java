@@ -42,6 +42,10 @@ public class JsonAiProposalProvider implements AiProposalProvider {
         } catch (RuntimeException e) {
             return AiProposalFetchResult.failure(RejectionReason.AI_SERVICE_UNAVAILABLE);
         }
+        return parseRawResponse(rawJson);
+    }
+
+    private AiProposalFetchResult parseRawResponse(String rawJson) {
         if (rawJson == null || rawJson.isBlank()) {
             return AiProposalFetchResult.failure(RejectionReason.EXTERNAL_RESPONSE_INVALID);
         }
@@ -53,13 +57,17 @@ public class JsonAiProposalProvider implements AiProposalProvider {
             if (root.hasNonNull("error")) {
                 return AiProposalFetchResult.failure(RejectionReason.AI_SERVICE_UNAVAILABLE);
             }
-            String proposalId = requireNonBlankText(root, "proposalId");
-            int durationMinutes = requireInt(root, FIELD_DURATION_MINUTES);
-            List<Exercise> exercises = parseExercises(root.get("exercises"));
-            return AiProposalFetchResult.success(new AiProposalDraft(proposalId, durationMinutes, exercises));
+            return AiProposalFetchResult.success(parseProposalDraft(root));
         } catch (JsonProcessingException | IllegalArgumentException e) {
             return AiProposalFetchResult.failure(RejectionReason.EXTERNAL_RESPONSE_INVALID);
         }
+    }
+
+    private AiProposalDraft parseProposalDraft(JsonNode root) {
+        String proposalId = requireNonBlankText(root, "proposalId");
+        int durationMinutes = requireInt(root, FIELD_DURATION_MINUTES);
+        List<Exercise> exercises = parseExercises(root.get("exercises"));
+        return new AiProposalDraft(proposalId, durationMinutes, exercises);
     }
 
     private List<Exercise> parseExercises(JsonNode exercisesNode) {

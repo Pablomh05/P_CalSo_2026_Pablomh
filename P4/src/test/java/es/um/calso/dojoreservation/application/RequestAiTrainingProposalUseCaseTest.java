@@ -126,13 +126,15 @@ class RequestAiTrainingProposalUseCaseTest {
         registerUseCase = new RegisterTrainingProposalUseCase(dojoRepository, proposalRepository);
     }
 
+    private RegistrationResult requestWithRawJson(String rawJson) {
+        AiProposalProvider provider = new JsonAiProposalProvider((dojoId, sessionId) -> rawJson);
+        RequestAiTrainingProposalUseCase useCase = new RequestAiTrainingProposalUseCase(provider, registerUseCase);
+        return useCase.request(DOJO_ID, SESSION_ID);
+    }
+
     @Test
     void testGivenValidAiProposalJsonWhenRequestedForSessionThenAcceptedAndStoredWithSelectedDojoAndSession() {
-        AiRawResponseClient stubClient = (dojoId, sessionId) -> VALID_AI_JSON;
-        AiProposalProvider provider = new JsonAiProposalProvider(stubClient);
-        RequestAiTrainingProposalUseCase useCase = new RequestAiTrainingProposalUseCase(provider, registerUseCase);
-
-        RegistrationResult result = useCase.request(DOJO_ID, SESSION_ID);
+        RegistrationResult result = requestWithRawJson(VALID_AI_JSON);
 
         assertTrue(result.accepted());
         assertTrue(result.rejectionReason().isEmpty());
@@ -152,11 +154,7 @@ class RequestAiTrainingProposalUseCaseTest {
 
     @Test
     void testGivenAiProposalExceedingDurationWithInvalidIntensityWhenRequestedThenRejectedForDurationAndNotStored() {
-        AiRawResponseClient stubClient = (dojoId, sessionId) -> EXCEEDING_DURATION_AND_HIGH_INTENSITY_JSON;
-        AiProposalProvider provider = new JsonAiProposalProvider(stubClient);
-        RequestAiTrainingProposalUseCase useCase = new RequestAiTrainingProposalUseCase(provider, registerUseCase);
-
-        RegistrationResult result = useCase.request(DOJO_ID, SESSION_ID);
+        RegistrationResult result = requestWithRawJson(EXCEEDING_DURATION_AND_HIGH_INTENSITY_JSON);
 
         assertFalse(result.accepted());
         assertEquals(Optional.of(RejectionReason.PROPOSAL_EXCEEDS_AVAILABLE_DURATION), result.rejectionReason());
@@ -165,11 +163,7 @@ class RequestAiTrainingProposalUseCaseTest {
 
     @Test
     void testGivenMalformedAiJsonWhenRequestedThenRejectedAsExternalResponseInvalidAndNothingStoredForSession() {
-        AiRawResponseClient stubClient = (dojoId, sessionId) -> MALFORMED_BDD08_JSON;
-        AiProposalProvider provider = new JsonAiProposalProvider(stubClient);
-        RequestAiTrainingProposalUseCase useCase = new RequestAiTrainingProposalUseCase(provider, registerUseCase);
-
-        RegistrationResult result = useCase.request(DOJO_ID, SESSION_ID);
+        RegistrationResult result = requestWithRawJson(MALFORMED_BDD08_JSON);
 
         assertFalse(result.accepted());
         assertEquals(Optional.of(RejectionReason.EXTERNAL_RESPONSE_INVALID), result.rejectionReason());
@@ -193,11 +187,7 @@ class RequestAiTrainingProposalUseCaseTest {
 
     @Test
     void testGivenAiJsonMissingRequiredDescriptionWhenRequestedThenRejectedAsExternalResponseInvalid() {
-        AiRawResponseClient stubClient = (dojoId, sessionId) -> MISSING_DESCRIPTION_JSON;
-        AiProposalProvider provider = new JsonAiProposalProvider(stubClient);
-        RequestAiTrainingProposalUseCase useCase = new RequestAiTrainingProposalUseCase(provider, registerUseCase);
-
-        RegistrationResult result = useCase.request(DOJO_ID, SESSION_ID);
+        RegistrationResult result = requestWithRawJson(MISSING_DESCRIPTION_JSON);
 
         assertFalse(result.accepted());
         assertEquals(Optional.of(RejectionReason.EXTERNAL_RESPONSE_INVALID), result.rejectionReason());
@@ -206,11 +196,7 @@ class RequestAiTrainingProposalUseCaseTest {
 
     @Test
     void testGivenProviderAccessErrorJsonWhenRequestedThenRejectedAsAiServiceUnavailableAndNothingStoredForSession() {
-        AiRawResponseClient stubClient = (dojoId, sessionId) -> ACCESS_ERROR_BDD09_JSON;
-        AiProposalProvider provider = new JsonAiProposalProvider(stubClient);
-        RequestAiTrainingProposalUseCase useCase = new RequestAiTrainingProposalUseCase(provider, registerUseCase);
-
-        RegistrationResult result = useCase.request(DOJO_ID, SESSION_ID);
+        RegistrationResult result = requestWithRawJson(ACCESS_ERROR_BDD09_JSON);
 
         assertFalse(result.accepted());
         assertEquals(Optional.of(RejectionReason.AI_SERVICE_UNAVAILABLE), result.rejectionReason());
@@ -237,11 +223,7 @@ class RequestAiTrainingProposalUseCaseTest {
 
     @Test
     void testGivenValidCombinedAiProposalJsonWhenRequestedThenAcceptedAndStoredWithCombinedExercise() {
-        AiRawResponseClient stubClient = (dojoId, sessionId) -> VALID_COMBINED_BDD10_JSON;
-        AiProposalProvider provider = new JsonAiProposalProvider(stubClient);
-        RequestAiTrainingProposalUseCase useCase = new RequestAiTrainingProposalUseCase(provider, registerUseCase);
-
-        RegistrationResult result = useCase.request(DOJO_ID, SESSION_ID);
+        RegistrationResult result = requestWithRawJson(VALID_COMBINED_BDD10_JSON);
 
         assertTrue(result.accepted());
         assertTrue(result.rejectionReason().isEmpty());
