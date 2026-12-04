@@ -87,4 +87,10 @@ public class Hu03AiProposalSteps {
         assertTrue(proposalRepository.findById(proposalId).isEmpty(),
                 "Expected rejected AI proposal not to be stored: " + proposalId);
     }
+
+    @Then("no AI proposals are stored for session {string}")
+    public void noAiProposalsAreStoredForSession(String sessionId) {
+        assertTrue(proposalRepository.findBySession(selectedDojoId, sessionId).isEmpty(),
+                "Expected no AI proposals to be stored for session: " + sessionId);
+    }
 }
