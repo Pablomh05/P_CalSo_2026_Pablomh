@@ -115,6 +115,28 @@ class RequestAiTrainingProposalUseCaseTest {
             }
             """;
 
+    private static final String COMBINED_UNAVAILABLE_WEAPON_BDD11_JSON = """
+            {
+              "proposalId": "PROP-IA-011",
+              "durationMinutes": 30,
+              "exercises": [{
+                "type": "COMBINED",
+                "description": "Basic mixed training",
+                "durationMinutes": 30,
+                "technical": {
+                  "description": "Nunchaku basics",
+                  "durationMinutes": 15,
+                  "requiredWeapons": ["NUNCHAKU"]
+                },
+                "physical": {
+                  "description": "Mobility",
+                  "durationMinutes": 15,
+                  "intensity": "LOW"
+                }
+              }]
+            }
+            """;
+
     private DojoRepository dojoRepository;
     private TrainingProposalRepository proposalRepository;
     private RegisterTrainingProposalUseCase registerUseCase;
@@ -240,5 +262,14 @@ class RequestAiTrainingProposalUseCaseTest {
                         new PhysicalExercise(15, PhysicalIntensity.LOW)
                 )
         ), proposal.exercises());
+    }
+
+    @Test
+    void testGivenCombinedAiProposalWithUnavailableWeaponWhenRequestedThenRejectedAndNotStored() {
+        RegistrationResult result = requestWithRawJson(COMBINED_UNAVAILABLE_WEAPON_BDD11_JSON);
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.REQUIRED_WEAPON_UNAVAILABLE), result.rejectionReason());
+        assertTrue(proposalRepository.findById("PROP-IA-011").isEmpty());
     }
 }

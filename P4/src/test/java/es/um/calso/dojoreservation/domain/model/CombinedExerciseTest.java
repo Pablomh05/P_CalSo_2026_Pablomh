@@ -1,8 +1,10 @@
 package es.um.calso.dojoreservation.domain.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Set;
 
@@ -11,6 +13,7 @@ import org.junit.jupiter.api.Test;
 class CombinedExerciseTest {
 
     private static final Weapon BO = new Weapon("BO");
+    private static final Weapon NUNCHAKU = new Weapon("NUNCHAKU");
 
     @Test
     void testCombinedExerciseComposesTechnicalAndPhysicalAndSumsDurations() {
@@ -32,5 +35,23 @@ class CombinedExerciseTest {
 
         assertThrows(NullPointerException.class, () -> new CombinedExercise(null, physical));
         assertThrows(NullPointerException.class, () -> new CombinedExercise(technical, null));
+    }
+
+    @Test
+    void testCombinedExerciseDelegatesWeaponAvailabilityToTechnicalComponent() {
+        Dojo dojo = new Dojo("DOJO-01", "Dojo Central", Money.euros("40"),
+                Set.of(BO, new Weapon("KATANA")));
+
+        CombinedExercise available = new CombinedExercise(
+                new TechnicalExercise(15, Set.of(BO)),
+                new PhysicalExercise(15, PhysicalIntensity.LOW)
+        );
+        CombinedExercise unavailable = new CombinedExercise(
+                new TechnicalExercise(15, Set.of(NUNCHAKU)),
+                new PhysicalExercise(15, PhysicalIntensity.LOW)
+        );
+
+        assertTrue(available.areWeaponsAvailableIn(dojo));
+        assertFalse(unavailable.areWeaponsAvailableIn(dojo));
     }
 }
