@@ -15,6 +15,7 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import es.um.calso.dojoreservation.domain.model.CombinedExercise;
 import es.um.calso.dojoreservation.domain.model.PhysicalExercise;
 import es.um.calso.dojoreservation.domain.model.PhysicalIntensity;
 import es.um.calso.dojoreservation.domain.model.RejectionReason;
@@ -33,6 +34,7 @@ class RequestAiTrainingProposalUseCaseTest {
 
     private static final String DOJO_ID = "DOJO-01";
     private static final String SESSION_ID = "SES-001";
+    private static final Weapon BO = new Weapon("BO");
 
     private static final String VALID_AI_JSON = """
             {
@@ -91,6 +93,28 @@ class RequestAiTrainingProposalUseCaseTest {
             {"error": "Invalid access"}
             """;
 
+    private static final String VALID_COMBINED_BDD10_JSON = """
+            {
+              "proposalId": "PROP-IA-010",
+              "durationMinutes": 30,
+              "exercises": [{
+                "type": "COMBINED",
+                "description": "Basic mixed training",
+                "durationMinutes": 30,
+                "technical": {
+                  "description": "BO basics",
+                  "durationMinutes": 15,
+                  "requiredWeapons": ["BO"]
+                },
+                "physical": {
+                  "description": "Mobility",
+                  "durationMinutes": 15,
+                  "intensity": "LOW"
+                }
+              }]
+            }
+            """;
+
     private DojoRepository dojoRepository;
     private TrainingProposalRepository proposalRepository;
     private RegisterTrainingProposalUseCase registerUseCase;
@@ -121,7 +145,7 @@ class RequestAiTrainingProposalUseCaseTest {
         assertEquals(SESSION_ID, proposal.sessionId());
         assertEquals(45, proposal.durationMinutes());
         assertEquals(List.of(
-                new TechnicalExercise(25, Set.of(new Weapon("BO"))),
+                new TechnicalExercise(25, Set.of(BO)),
                 new PhysicalExercise(20, PhysicalIntensity.LOW)
         ), proposal.exercises());
     }
@@ -209,5 +233,30 @@ class RequestAiTrainingProposalUseCaseTest {
         assertFalse(result.accepted());
         assertEquals(Optional.of(RejectionReason.AI_SERVICE_UNAVAILABLE), result.rejectionReason());
         verify(repositoryMock, never()).save(any());
+    }
+
+    @Test
+    void testGivenValidCombinedAiProposalJsonWhenRequestedThenAcceptedAndStoredWithCombinedExercise() {
+        AiRawResponseClient stubClient = (dojoId, sessionId) -> VALID_COMBINED_BDD10_JSON;
+        AiProposalProvider provider = new JsonAiProposalProvider(stubClient);
+        RequestAiTrainingProposalUseCase useCase = new RequestAiTrainingProposalUseCase(provider, registerUseCase);
+
+        RegistrationResult result = useCase.request(DOJO_ID, SESSION_ID);
+
+        assertTrue(result.accepted());
+        assertTrue(result.rejectionReason().isEmpty());
+
+        Optional<TrainingProposal> retrieved = proposalRepository.findById("PROP-IA-010");
+        assertTrue(retrieved.isPresent());
+        TrainingProposal proposal = retrieved.orElseThrow();
+        assertEquals(DOJO_ID, proposal.dojoId());
+        assertEquals(SESSION_ID, proposal.sessionId());
+        assertEquals(30, proposal.durationMinutes());
+        assertEquals(List.of(
+                new CombinedExercise(
+                        new TechnicalExercise(15, Set.of(BO)),
+                        new PhysicalExercise(15, PhysicalIntensity.LOW)
+                )
+        ), proposal.exercises());
     }
 }
