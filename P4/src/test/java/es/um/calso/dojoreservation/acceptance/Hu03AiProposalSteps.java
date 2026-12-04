@@ -1,6 +1,7 @@
 package es.um.calso.dojoreservation.acceptance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Optional;
@@ -9,6 +10,7 @@ import es.um.calso.dojoreservation.application.RegisterTrainingProposalUseCase;
 import es.um.calso.dojoreservation.application.RegistrationResult;
 import es.um.calso.dojoreservation.application.RequestAiTrainingProposalUseCase;
 import es.um.calso.dojoreservation.domain.model.Dojo;
+import es.um.calso.dojoreservation.domain.model.RejectionReason;
 import es.um.calso.dojoreservation.domain.model.TrainingProposal;
 import es.um.calso.dojoreservation.domain.port.AiProposalProvider;
 import es.um.calso.dojoreservation.domain.port.DojoRepository;
@@ -72,5 +74,17 @@ public class Hu03AiProposalSteps {
         assertEquals(dojoId, proposal.dojoId());
         assertEquals(sessionId, proposal.sessionId());
         assertEquals(expectedExerciseCount, proposal.exercises().size());
+    }
+
+    @Then("the AI proposal is rejected with reason {string}")
+    public void theAiProposalIsRejectedWithReason(String reasonName) {
+        assertFalse(lastResult.accepted());
+        assertEquals(Optional.of(RejectionReason.valueOf(reasonName)), lastResult.rejectionReason());
+    }
+
+    @Then("AI proposal {string} is not stored")
+    public void aiProposalIsNotStored(String proposalId) {
+        assertTrue(proposalRepository.findById(proposalId).isEmpty(),
+                "Expected rejected AI proposal not to be stored: " + proposalId);
     }
 }
