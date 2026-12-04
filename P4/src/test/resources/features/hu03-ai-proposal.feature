@@ -32,3 +32,31 @@ Feature: Request and evaluate AI-suggested training proposals
     When the sensei requests an AI proposal for session "SES-001"
     Then the AI proposal is rejected with reason "PROPOSAL_EXCEEDS_AVAILABLE_DURATION"
     And AI proposal "PROP-IA-002" is not stored
+
+  Scenario: BDD-08 - Reject a malformed JSON response from the AI provider
+    Given the sensei selects scheduled session "SES-001" of dojo "DOJO-01"
+    And the AI provider returns the JSON response:
+      """
+      {
+        "proposalId": "PROP-IA-010",
+        "durationMinutes": 30,
+        {
+          "type": "COMBINED",
+          "description": "Basic mixed training",
+          "durationMinutes": 30,
+          "technical": {
+            "description": "BO basics",
+            "durationMinutes": 15,
+            "requiredWeapons": ["BO"]
+          },
+          "physical": {
+            "description": "Mobility",
+            "durationMinutes": 15,
+            "intensity": "LOW"
+          }
+        }
+      }
+      """
+    When the sensei requests an AI proposal for session "SES-001"
+    Then the AI proposal is rejected with reason "EXTERNAL_RESPONSE_INVALID"
+    And no AI proposals are stored for session "SES-001"
