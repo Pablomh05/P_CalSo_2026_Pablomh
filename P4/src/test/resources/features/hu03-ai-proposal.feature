@@ -60,3 +60,13 @@ Feature: Request and evaluate AI-suggested training proposals
     When the sensei requests an AI proposal for session "SES-001"
     Then the AI proposal is rejected with reason "EXTERNAL_RESPONSE_INVALID"
     And no AI proposals are stored for session "SES-001"
+
+  Scenario: BDD-09 - Reject when the AI provider returns an access error response
+    Given the sensei selects scheduled session "SES-001" of dojo "DOJO-01"
+    And the AI provider returns the JSON response:
+      """
+      {"error": "Invalid access"}
+      """
+    When the sensei requests an AI proposal for session "SES-001"
+    Then the AI proposal is rejected with reason "AI_SERVICE_UNAVAILABLE"
+    And no AI proposals are stored for session "SES-001"
