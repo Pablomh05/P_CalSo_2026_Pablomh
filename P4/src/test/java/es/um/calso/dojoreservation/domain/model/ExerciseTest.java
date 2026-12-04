@@ -38,9 +38,11 @@ class ExerciseTest {
         TechnicalExercise valid = new TechnicalExercise(20, Set.of(new Weapon("BO")));
         TechnicalExercise unavailable = new TechnicalExercise(20, Set.of(new Weapon("NUNCHAKU")));
 
+        assertTrue(valid.hasPositiveDuration());
         assertTrue(valid.areWeaponsAvailableIn(dojo));
         assertFalse(unavailable.areWeaponsAvailableIn(dojo));
         assertTrue(valid.isIntensityAllowedFor(TrainingLevel.BEGINNER));
+        assertTrue(valid.isBalanced());
     }
 
     @Test
@@ -50,7 +52,9 @@ class ExerciseTest {
         Dojo dojo = new Dojo("DOJO-01", "Dojo Central", Money.euros("40"), Set.of());
         PhysicalExercise exercise = new PhysicalExercise(20, PhysicalIntensity.LOW);
 
+        assertTrue(exercise.hasPositiveDuration());
         assertTrue(exercise.isIntensityAllowedFor(TrainingLevel.BEGINNER));
         assertTrue(exercise.areWeaponsAvailableIn(dojo));
+        assertTrue(exercise.isBalanced());
     }
 }

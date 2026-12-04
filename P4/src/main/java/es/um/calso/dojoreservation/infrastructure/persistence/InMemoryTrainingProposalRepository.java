@@ -1,6 +1,7 @@
 package es.um.calso.dojoreservation.infrastructure.persistence;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -24,5 +25,12 @@ public class InMemoryTrainingProposalRepository implements TrainingProposalRepos
             return Optional.empty();
         }
         return Optional.ofNullable(proposals.get(proposalId));
+    }
+
+    @Override
+    public List<TrainingProposal> findBySession(String dojoId, String sessionId) {
+        return proposals.values().stream()
+                .filter(proposal -> proposal.dojoId().equals(dojoId) && proposal.sessionId().equals(sessionId))
+                .toList();
     }
 }

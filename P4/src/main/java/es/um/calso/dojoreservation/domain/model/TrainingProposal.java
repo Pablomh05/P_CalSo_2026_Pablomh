@@ -48,7 +48,7 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
             return Optional.of(RejectionReason.EXERCISES_REQUIRED);
         }
         boolean hasInvalidDuration = exercises.stream()
-                .anyMatch(exercise -> exercise.durationMinutes() <= 0);
+                .anyMatch(exercise -> !exercise.hasPositiveDuration());
         if (hasInvalidDuration) {
             return Optional.of(RejectionReason.INVALID_EXERCISE_DURATION);
         }
@@ -62,6 +62,10 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
         Objects.requireNonNull(session, TRAINING_SESSION_REQUIRED);
         return exercises.stream()
                 .allMatch(exercise -> exercise.isIntensityAllowedFor(session.level()));
+    }
+
+    public boolean hasBalancedExercises() {
+        return exercises.stream().allMatch(Exercise::isBalanced);
     }
 
     public boolean hasRequiredWeaponsAvailableIn(Dojo dojo) {
@@ -82,6 +86,9 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
         }
         if (!hasAllowedIntensityFor(session)) {
             return Optional.of(RejectionReason.INTENSITY_NOT_ALLOWED);
+        }
+        if (!hasBalancedExercises()) {
+            return Optional.of(RejectionReason.UNBALANCED_COMBINED_EXERCISE);
         }
         if (!hasRequiredWeaponsAvailableIn(dojo)) {
             return Optional.of(RejectionReason.REQUIRED_WEAPON_UNAVAILABLE);
