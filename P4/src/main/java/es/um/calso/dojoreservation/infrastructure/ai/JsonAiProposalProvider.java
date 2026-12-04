@@ -10,6 +10,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import es.um.calso.dojoreservation.domain.model.CombinedExercise;
 import es.um.calso.dojoreservation.domain.model.Exercise;
 import es.um.calso.dojoreservation.domain.model.PhysicalExercise;
 import es.um.calso.dojoreservation.domain.model.PhysicalIntensity;
@@ -77,14 +78,40 @@ public class JsonAiProposalProvider implements AiProposalProvider {
             throw new IllegalArgumentException("Exercise object is required");
         }
         String type = requireNonBlankText(exerciseNode, "type");
-        requireNonBlankText(exerciseNode, FIELD_DESCRIPTION);
-        int durationMinutes = requireInt(exerciseNode, FIELD_DURATION_MINUTES);
         return switch (type) {
-            case "TECHNICAL" -> new TechnicalExercise(durationMinutes, parseWeapons(exerciseNode.get("requiredWeapons")));
-            case "PHYSICAL" -> new PhysicalExercise(durationMinutes,
-                    PhysicalIntensity.valueOf(requireNonBlankText(exerciseNode, "intensity")));
+            case "TECHNICAL" -> parseTechnicalExercise(exerciseNode);
+            case "PHYSICAL" -> parsePhysicalExercise(exerciseNode);
+            case "COMBINED" -> parseCombinedExercise(exerciseNode);
             default -> throw new IllegalArgumentException("Unsupported AI exercise type: " + type);
         };
+    }
+
+    private TechnicalExercise parseTechnicalExercise(JsonNode node) {
+        requireNonBlankText(node, FIELD_DESCRIPTION);
+        int durationMinutes = requireInt(node, FIELD_DURATION_MINUTES);
+        return new TechnicalExercise(durationMinutes, parseWeapons(node.get("requiredWeapons")));
+    }
+
+    private PhysicalExercise parsePhysicalExercise(JsonNode node) {
+        requireNonBlankText(node, FIELD_DESCRIPTION);
+        int durationMinutes = requireInt(node, FIELD_DURATION_MINUTES);
+        return new PhysicalExercise(durationMinutes,
+                PhysicalIntensity.valueOf(requireNonBlankText(node, "intensity")));
+    }
+
+    private CombinedExercise parseCombinedExercise(JsonNode node) {
+        requireNonBlankText(node, FIELD_DESCRIPTION);
+        int declaredDuration = requireInt(node, FIELD_DURATION_MINUTES);
+        JsonNode technicalNode = requireObject(node, "technical");
+        JsonNode physicalNode = requireObject(node, "physical");
+        CombinedExercise combined = new CombinedExercise(
+                parseTechnicalExercise(technicalNode),
+                parsePhysicalExercise(physicalNode)
+        );
+        if (combined.durationMinutes() != declaredDuration) {
+            throw new IllegalArgumentException("Combined exercise duration must equal sum of components");
+        }
+        return combined;
     }
 
     private Set<Weapon> parseWeapons(JsonNode weaponsNode) {
@@ -99,6 +126,14 @@ public class JsonAiProposalProvider implements AiProposalProvider {
             weapons.add(new Weapon(weaponNode.asText()));
         }
         return weapons;
+    }
+
+    private JsonNode requireObject(JsonNode node, String fieldName) {
+        JsonNode field = node.get(fieldName);
+        if (field == null || !field.isObject()) {
+            throw new IllegalArgumentException("Missing or invalid object field: " + fieldName);
+        }
+        return field;
     }
 
     private String requireNonBlankText(JsonNode node, String fieldName) {
