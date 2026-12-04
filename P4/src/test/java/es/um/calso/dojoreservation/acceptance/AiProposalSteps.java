@@ -23,7 +23,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
-public class Hu03AiProposalSteps {
+public class AiProposalSteps {
 
     private final DojoRepository dojoRepository = new InMemoryDojoRepository();
     private final TrainingProposalRepository proposalRepository = new InMemoryTrainingProposalRepository();

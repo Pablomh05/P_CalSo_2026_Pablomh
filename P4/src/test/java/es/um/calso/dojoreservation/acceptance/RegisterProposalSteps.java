@@ -31,7 +31,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
-public class Hu01RegisterProposalSteps {
+public class RegisterProposalSteps {
 
     private final DojoRepository dojoRepository = new InMemoryDojoRepository();
     private final TrainingProposalRepository proposalRepository = new InMemoryTrainingProposalRepository();
