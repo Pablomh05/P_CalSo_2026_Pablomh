@@ -62,7 +62,7 @@ public class Hu03AiProposalSteps {
         assertTrue(lastResult.rejectionReason().isEmpty());
     }
 
-    @Then("AI proposal {string} can be retrieved with {int} minutes and {int} exercises for dojo {string} and session {string}")
+    @Then("AI proposal {string} can be retrieved with {int} minutes and {int} exercise(s) for dojo {string} and session {string}")
     public void aiProposalCanBeRetrieved(String proposalId, int durationMinutes, int expectedExerciseCount,
                                          String dojoId, String sessionId) {
         Optional<TrainingProposal> retrieved = proposalRepository.findById(proposalId);
