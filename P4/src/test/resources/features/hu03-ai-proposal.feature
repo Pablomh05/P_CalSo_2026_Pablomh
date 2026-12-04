@@ -154,3 +154,31 @@ Feature: Request and evaluate AI-suggested training proposals
     When the sensei requests an AI proposal for session "SES-001"
     Then the AI proposal is rejected with reason "INTENSITY_NOT_ALLOWED"
     And AI proposal "PROP-IA-012" is not stored
+
+  Scenario: BDD-13d - Reject a combined AI proposal when technical and physical durations are unbalanced
+    Given the sensei selects scheduled session "SES-001" of dojo "DOJO-01"
+    And the AI provider returns the JSON response:
+      """
+      {
+        "proposalId": "PROP-IA-013",
+        "durationMinutes": 30,
+        "exercises": [{
+          "type": "COMBINED",
+          "description": "Unbalanced mixed training",
+          "durationMinutes": 30,
+          "technical": {
+            "description": "Extended BO kata",
+            "durationMinutes": 24,
+            "requiredWeapons": ["BO"]
+          },
+          "physical": {
+            "description": "Brief mobility",
+            "durationMinutes": 6,
+            "intensity": "LOW"
+          }
+        }]
+      }
+      """
+    When the sensei requests an AI proposal for session "SES-001"
+    Then the AI proposal is rejected with reason "UNBALANCED_COMBINED_EXERCISE"
+    And AI proposal "PROP-IA-013" is not stored
