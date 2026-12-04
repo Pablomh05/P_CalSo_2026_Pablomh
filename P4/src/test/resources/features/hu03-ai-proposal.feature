@@ -70,3 +70,31 @@ Feature: Request and evaluate AI-suggested training proposals
     When the sensei requests an AI proposal for session "SES-001"
     Then the AI proposal is rejected with reason "AI_SERVICE_UNAVAILABLE"
     And no AI proposals are stored for session "SES-001"
+
+  Scenario: BDD-10 - Accept a valid AI proposal with a combined exercise
+    Given the sensei selects scheduled session "SES-001" of dojo "DOJO-01"
+    And the AI provider returns the JSON response:
+      """
+      {
+        "proposalId": "PROP-IA-010",
+        "durationMinutes": 30,
+        "exercises": [{
+          "type": "COMBINED",
+          "description": "Basic mixed training",
+          "durationMinutes": 30,
+          "technical": {
+            "description": "BO basics",
+            "durationMinutes": 15,
+            "requiredWeapons": ["BO"]
+          },
+          "physical": {
+            "description": "Mobility",
+            "durationMinutes": 15,
+            "intensity": "LOW"
+          }
+        }]
+      }
+      """
+    When the sensei requests an AI proposal for session "SES-001"
+    Then the AI proposal is accepted
+    And AI proposal "PROP-IA-010" can be retrieved with 30 minutes and 1 exercise for dojo "DOJO-01" and session "SES-001"
