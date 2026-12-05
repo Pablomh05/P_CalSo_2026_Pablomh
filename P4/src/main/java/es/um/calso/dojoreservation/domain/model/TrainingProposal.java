@@ -84,11 +84,11 @@ public record TrainingProposal(String id, String dojoId, String sessionId, int d
         if (structureRejection.isPresent()) {
             return structureRejection;
         }
+        if (!hasBalancedExercises()) {
+            return Optional.of(RejectionReason.COMBINED_EXERCISE_UNBALANCED);
+        }
         if (!hasAllowedIntensityFor(session)) {
             return Optional.of(RejectionReason.INTENSITY_NOT_ALLOWED);
-        }
-        if (!hasBalancedExercises()) {
-            return Optional.of(RejectionReason.UNBALANCED_COMBINED_EXERCISE);
         }
         if (!hasRequiredWeaponsAvailableIn(dojo)) {
             return Optional.of(RejectionReason.REQUIRED_WEAPON_UNAVAILABLE);
