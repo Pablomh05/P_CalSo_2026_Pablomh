@@ -167,18 +167,18 @@ Feature: Request and evaluate AI-suggested training proposals
           "description": "Unbalanced mixed training",
           "durationMinutes": 30,
           "technical": {
-            "description": "Extended BO kata",
-            "durationMinutes": 24,
+            "description": "BO basics",
+            "durationMinutes": 11,
             "requiredWeapons": ["BO"]
           },
           "physical": {
-            "description": "Brief mobility",
-            "durationMinutes": 6,
+            "description": "Extended mobility",
+            "durationMinutes": 19,
             "intensity": "LOW"
           }
         }]
       }
       """
     When the sensei requests an AI proposal for session "SES-001"
-    Then the AI proposal is rejected with reason "UNBALANCED_COMBINED_EXERCISE"
+    Then the AI proposal is rejected with reason "COMBINED_EXERCISE_UNBALANCED"
     And AI proposal "PROP-IA-013" is not stored

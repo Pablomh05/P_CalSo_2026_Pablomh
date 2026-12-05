@@ -168,13 +168,13 @@ class RequestAiTrainingProposalUseCaseTest {
                 "description": "Unbalanced mixed training",
                 "durationMinutes": 30,
                 "technical": {
-                  "description": "Extended BO kata",
-                  "durationMinutes": 24,
+                  "description": "BO basics",
+                  "durationMinutes": 11,
                   "requiredWeapons": ["BO"]
                 },
                 "physical": {
-                  "description": "Brief mobility",
-                  "durationMinutes": 6,
+                  "description": "Extended mobility",
+                  "durationMinutes": 19,
                   "intensity": "LOW"
                 }
               }]
@@ -326,12 +326,79 @@ class RequestAiTrainingProposalUseCaseTest {
         assertTrue(proposalRepository.findById("PROP-IA-012").isEmpty());
     }
 
+    private String combinedProposalJson(String proposalId, int technicalMinutes, int physicalMinutes,
+                                        String weapon, String intensity) {
+        return """
+                {
+                  "proposalId": "%s",
+                  "durationMinutes": 30,
+                  "exercises": [{
+                    "type": "COMBINED",
+                    "description": "Mixed training",
+                    "durationMinutes": 30,
+                    "technical": {
+                      "description": "Technical block",
+                      "durationMinutes": %d,
+                      "requiredWeapons": ["%s"]
+                    },
+                    "physical": {
+                      "description": "Physical block",
+                      "durationMinutes": %d,
+                      "intensity": "%s"
+                    }
+                  }]
+                }
+                """.formatted(proposalId, technicalMinutes, weapon, physicalMinutes, intensity);
+    }
+
+    private TrainingProposal requestAndRetrieveAcceptedCombined(String proposalId, int technicalMinutes,
+                                                                int physicalMinutes) {
+        RegistrationResult result = requestWithRawJson(
+                combinedProposalJson(proposalId, technicalMinutes, physicalMinutes, "BO", "LOW"));
+        assertTrue(result.accepted());
+        assertTrue(result.rejectionReason().isEmpty());
+        return proposalRepository.findById(proposalId).orElseThrow();
+    }
+
     @Test
     void testGivenUnbalancedCombinedAiProposalWhenRequestedThenRejectedAndNotStored() {
         RegistrationResult result = requestWithRawJson(COMBINED_UNBALANCED_BDD13D_JSON);
 
         assertFalse(result.accepted());
-        assertEquals(Optional.of(RejectionReason.UNBALANCED_COMBINED_EXERCISE), result.rejectionReason());
+        assertEquals(Optional.of(RejectionReason.COMBINED_EXERCISE_UNBALANCED), result.rejectionReason());
         assertTrue(proposalRepository.findById("PROP-IA-013").isEmpty());
+    }
+
+    @Test
+    void testGivenCombinedAiProposalsAtBalanceLimitsWhenRequestedThenAcceptedAndStoredWithSelectedSession() {
+        TrainingProposal lowerLimit = requestAndRetrieveAcceptedCombined("PROP-IA-013B", 12, 18);
+        assertEquals(DOJO_ID, lowerLimit.dojoId());
+        assertEquals(SESSION_ID, lowerLimit.sessionId());
+        assertEquals(30, lowerLimit.durationMinutes());
+
+        TrainingProposal upperLimit = requestAndRetrieveAcceptedCombined("PROP-IA-013C", 18, 12);
+        assertEquals(DOJO_ID, upperLimit.dojoId());
+        assertEquals(SESSION_ID, upperLimit.sessionId());
+        assertEquals(30, upperLimit.durationMinutes());
+    }
+
+    @Test
+    void testGivenCombinedAiProposalExceedingTechnicalBalanceWhenRequestedThenRejectedAndNotStored() {
+        RegistrationResult result = requestWithRawJson(
+                combinedProposalJson("PROP-IA-013E", 19, 11, "BO", "LOW"));
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.COMBINED_EXERCISE_UNBALANCED), result.rejectionReason());
+        assertTrue(proposalRepository.findById("PROP-IA-013E").isEmpty());
+    }
+
+    @Test
+    void testGivenUnbalancedCombinedWithDisallowedIntensityAndMissingWeaponWhenRequestedThenPrioritizesBalance() {
+        RegistrationResult result = requestWithRawJson(
+                combinedProposalJson("PROP-IA-PRIO", 11, 19, "NUNCHAKU", "HIGH"));
+
+        assertFalse(result.accepted());
+        assertEquals(Optional.of(RejectionReason.COMBINED_EXERCISE_UNBALANCED), result.rejectionReason());
+        assertTrue(proposalRepository.findById("PROP-IA-PRIO").isEmpty());
     }
 }
